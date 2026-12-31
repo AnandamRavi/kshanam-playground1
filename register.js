@@ -110,8 +110,8 @@
         return showError("That WhatsApp number doesn't look right — please check the country and the number, or leave it blank.");
       }
     }
-    if (!CONFIG.RSVP_ENDPOINT_URL || CONFIG.RSVP_ENDPOINT_URL.startsWith("PASTE_")) {
-      return showError("Sign-ups aren't set up yet — please check with your host.");
+     if (!CONFIG.PLAYGROUND_TRACKER_URL) {
+      return showError("The playground tracker isn't configured yet.");
     }
 
     const btn = $("group-form").querySelector('button[type="submit"]');
@@ -120,55 +120,33 @@
     btn.textContent = "Sending…";
 
     try {
-      const res = await fetch(CONFIG.RSVP_ENDPOINT_URL, {
+      await fetch(CONFIG.PLAYGROUND_TRACKER_URL, {
         method: "POST",
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          mode: "register",
-          groupName, firstName, lastName, groupCode,
+          activityType: "Registration",
           name: `${firstName} ${lastName}`,
           email,
-          whatsapp,
+          groupCode,
+          message: `Group: ${groupName}. WhatsApp: ${whatsapp || "Not provided"}`,
         }),
       });
-      const result = await res.json();
-
-      if (result && result.status === "badcode") {
-        btn.disabled = false;
-        btn.textContent = label;
-        return showError("That group code doesn't look right. Please check it, or clear the box to ask the hosts for approval instead.");
-      }
-      if (result && result.status === "toomany") {
-        btn.disabled = false;
-        btn.textContent = label;
-        return showError("Too many attempts — please wait a few minutes and try again.");
-      }
-      if (!result || result.status !== "ok") {
-        throw new Error((result && result.message) || "Registration was not saved.");
-      }
-
-      // Correct group code: the guest can see the invitation and RSVP right away.
-      if (result.access && typeof window.onGroupAccessGranted === "function") {
-        await window.onGroupAccessGranted({ code: result.code, groupName, firstName, lastName });
-        const box0 = $("lookup") || $("identify-box");
-        if (box0) box0.style.display = "none";
-        return;
-      }
     } catch (ex) {
       console.error(ex);
       btn.disabled = false;
       btn.textContent = label;
-      return showError("Something went wrong sending your request — please try again in a moment.");
+      return showError("Something went wrong. Please try again.");
     }
 
-    // Success: hide the sign-up box and show only the thank-you.
+    // Simulated playground confirmation — no real wedding registration.
     const box = $("lookup") || $("identify-box");
     if (box) box.style.display = "none";
+
     $("pending-message").textContent =
-      `Thank you, ${firstName}! Your request has been sent to the hosts. ` +
-      `Once they approve it, we'll email you at ${email} with your personal link.`;
+      `Thank you, ${firstName}! Your demo registration has been recorded in the Kshanam Playground. This is only a simulation — no real wedding registration has been created.`;
+
     $("pending-notice").style.display = "block";
-  }
 
   document.addEventListener("DOMContentLoaded", function () {
     const form = $("group-form");
