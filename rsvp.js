@@ -115,7 +115,6 @@ function applyRsvpQuestionText() {
   setText("group-name-label", "GroupNameLabel", "Which group are you part of?");
   setText("first-name-label", "FirstNameLabel", "First name");
   setText("last-name-label", "LastNameLabel", "Last name");
-  setText("code-label", "CodeLabel", "Access code");
   setText("attending-gate-label", "AttendingGateQuestion", "Do you plan to attend any of these events?");
   setText("decline-message", "DeclineMessage", "We are sorry that you can't make it. If anything changes, you can always change your response. Just log in again and update your response.");
   setText("contact-pref-label", "ContactPreferenceQuestion", "What's the best way to reach you?");
@@ -403,23 +402,6 @@ async function submitRsvp(e) {
 }
 
 function init() {
-  document.getElementById("show-group-form").addEventListener("click", () => {
-    document.getElementById("lookup-form").style.display = "none";
-    document.getElementById("show-group-form").style.display = "none";
-    document.getElementById("group-form").style.display = "block";
-  });
-
-  document.getElementById("show-code-form").addEventListener("click", () => {
-    document.getElementById("group-form").style.display = "none";
-    document.getElementById("lookup-form").style.display = "block";
-    document.getElementById("show-group-form").style.display = "block";
-  });
-
-  document.getElementById("lookup-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const code = document.getElementById("code-input").value.trim();
-    if (code) showGuest(code);
-  });
 
   document.getElementById("rsvp-form").addEventListener("submit", submitRsvp);
 
