@@ -80,11 +80,8 @@ document.addEventListener("DOMContentLoaded", async function () {
   const footer = document.getElementById("site-footer");
   if (footer && settings.FooterText) footer.textContent = settings.FooterText;
 
-  const lookupHeading = document.getElementById("lookup-heading");
-  if (lookupHeading && settings.LookupHeading) lookupHeading.textContent = settings.LookupHeading;
-
-  const lookupSubtext = document.getElementById("lookup-subtext");
-  if (lookupSubtext && settings.LookupSubtext) lookupSubtext.textContent = settings.LookupSubtext;
+  // The public playground uses its own no-code entry instructions.
+  // Do not overwrite them with the original wedding site's access-code copy.
 
   const storyTitle = document.getElementById("story-page-title");
   if (storyTitle && settings.StoryPageTitle) storyTitle.textContent = settings.StoryPageTitle;
