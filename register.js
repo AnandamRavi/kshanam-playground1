@@ -147,7 +147,7 @@
       `Thank you, ${firstName}! Your demo registration has been recorded in the Kshanam Playground. This is only a simulation — no real wedding registration has been created.`;
 
     $("pending-notice").style.display = "block";
-
+  }
   document.addEventListener("DOMContentLoaded", function () {
     const form = $("group-form");
     if (!form) return;
