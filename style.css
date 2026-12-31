@@ -826,6 +826,20 @@ input:focus-visible {
   border-top: 1px solid var(--line);
 }
 
+/* The general lookup form is a horizontal code-entry row. The public
+   playground sign-up form contains several fields and must stay stacked. */
+.lookup form.rsvp-subform {
+  display: block;
+  width: 100%;
+}
+.lookup form.rsvp-subform .rsvp-field {
+  width: 100%;
+}
+.lookup form.rsvp-subform input:not([type="radio"]),
+.lookup form.rsvp-subform select {
+  max-width: 100%;
+}
+
 .field-optional {
   color: var(--muted);
   font-weight: 400;
