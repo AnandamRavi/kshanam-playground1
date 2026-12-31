@@ -285,8 +285,8 @@ async function showGuest(code) {
 async function submitRsvp(e) {
   e.preventDefault();
 
-  if (!CONFIG.RSVP_ENDPOINT_URL || CONFIG.RSVP_ENDPOINT_URL.startsWith("PASTE_")) {
-    document.getElementById("rsvp-status").textContent = "RSVP submissions aren't set up yet — see README.md.";
+  if (!CONFIG.PLAYGROUND_TRACKER_URL) {
+    document.getElementById("rsvp-status").textContent = "The playground tracker isn't configured yet.";
     return;
   }
 
@@ -352,35 +352,38 @@ async function submitRsvp(e) {
   submitBtn.textContent = "Submitting…";
 
   const payload = {
-    mode: CURRENT_GUEST.isNew ? "group" : "existing",
-    code: CURRENT_GUEST.code,
+    activityType: "RSVP",
     name: CURRENT_GUEST.name,
-    groupName: CURRENT_GUEST.groupName || "",
-    attendingAny,
-    responses,
-    contactMethod,
-    contactValue,
-    outOfTown,
-    needsAccommodation,
-    notes,
+    email: contactMethod === "Email" ? contactValue : "",
+    groupCode: CURRENT_GUEST.code || "",
+    attendance: attendingAny,
+    numberOfGuests: responses.reduce((sum, r) => sum + (r.attending === "Yes" ? Number(r.guestCount || 1) : 0), 0),
+    message: JSON.stringify({
+      group: CURRENT_GUEST.groupName || "",
+      eventResponses: responses,
+      contactMethod,
+      contactValue,
+      outOfTown,
+      needsAccommodation,
+      notes,
+    }),
   };
 
   try {
-    await fetch(CONFIG.RSVP_ENDPOINT_URL, {
+    await fetch(CONFIG.PLAYGROUND_TRACKER_URL, {
       method: "POST",
+      mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload),
     });
 
     submitBtn.textContent = "Submitted";
-    const revisit = CURRENT_GUEST.isNew
-      ? "Once the hosts confirm you, we'll send you a personal link so you can update it any time."
-      : "You can revisit this link any time to update it.";
+    const revisit = "This is a demonstration — no real wedding RSVP has been submitted.";
     if (attendingAny === "No") {
-      statusEl.innerHTML = `<p>Your response has been recorded. ${revisit}</p>`;
+      statusEl.innerHTML = `<p>Your demo response has been recorded. ${revisit}</p>`;
     } else {
       statusEl.innerHTML = `
-        <p>Thank you — your RSVP has been recorded. ${revisit}</p>
+        <p>Thank you — your demo response has been recorded. ${revisit}</p>
         <ul class="rsvp-summary">
           ${responses.map((r) => {
             const line = r.attending === "Yes"
@@ -442,8 +445,7 @@ function init() {
   }
 }
 
-// Shows the RSVP form for a guest who joined with a group code but hasn't
-// been approved yet (so they aren't in the Guests tab).
+// Shows the RSVP form for a visitor who has joined the public playground.
 async function loadGroupGuestEvents(groupName) {
   ALL_EVENTS = await fetchCsv(CONFIG.EVENTS_CSV_URL);
   if (!GROUPS_DATA.length) {
@@ -473,7 +475,7 @@ async function resumeGroupMemberFromParams() {
   identifyComplete();
 }
 
-// Called by register.js once a guest has entered a valid group code.
+// Called by register.js after a visitor submits the playground sign-up form.
 window.onGroupAccessGranted = async function (info) {
   await loadGroupGuestEvents(info.groupName);
   CURRENT_GUEST = {
