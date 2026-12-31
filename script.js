@@ -192,7 +192,7 @@ async function populateGroupDropdown() {
   }
 }
 
-// Called by register.js once a guest has entered a valid group code.
+// Called by register.js after a visitor submits the public playground sign-up form.
 window.onGroupAccessGranted = async function (info) {
   const allEvents = await fetchCsv(CONFIG.EVENTS_CSV_URL);
   const group = GROUPS_DATA.find((g) => normalize(g.GroupName) === normalize(info.groupName));
