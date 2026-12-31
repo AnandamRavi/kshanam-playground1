@@ -58,10 +58,10 @@
       </div>
 
       <div class="lookup" id="lookup">
-        <h2 id="lookup-heading">Find your invitation</h2>
-        <p id="lookup-subtext">This was included in the message we sent you — it's on your card or link.</p>
+        <h2 id="lookup-heading">Explore the invitation</h2>
+        <p id="lookup-subtext">Enter a few details to explore this interactive wedding website demo. No access code or approval is needed.</p>
 
-        <form id="lookup-form">
+        <form id="lookup-form" style="display:none;">
           <div class="rsvp-field">
             <label for="code-input" id="code-label">Access code</label>
             <input type="text" id="code-input" name="code-input" placeholder="Access code" autocomplete="off" required />
@@ -69,9 +69,9 @@
           <button type="submit" class="btn">View</button>
         </form>
 
-        <button type="button" class="link-button" id="show-group-form">I don't have a code — I clicked a link from a group chat</button>
+        <button type="button" class="link-button" id="show-group-form" style="display:none;">Continue without a code</button>
 
-        <form id="group-form" class="rsvp-subform" style="display:none;">
+        <form id="group-form" class="rsvp-subform">
           <div class="rsvp-field">
             <label for="group-select" id="group-name-label">Which group are you part of?</label>
             <select id="group-select" required>
@@ -89,12 +89,12 @@
           <div class="rsvp-field" id="reg-group-code-wrap" style="display:none;">
             <label for="reg-group-code">Group code <span class="field-optional">(optional)</span></label>
             <input type="text" id="reg-group-code" name="reg-group-code" autocomplete="off">
-            <p class="field-hint">If your group was given a code, enter it to see your invitation straight away. No code? Leave this blank and the hosts will approve you.</p>
+            <p class="field-hint">No group code is needed in this demo.</p>
           </div>
           <div class="rsvp-field">
             <label for="reg-email">Email address</label>
             <input type="text" id="reg-email" name="reg-email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-            <p class="field-hint">We'll email you your personal link once you're approved.</p>
+            <p class="field-hint">This is a demo; your details are recorded only in the Playground Activity log.</p>
           </div>
           <div class="rsvp-field">
             <label for="reg-contact-value">WhatsApp number <span class="field-optional">(optional)</span></label>
@@ -104,17 +104,13 @@
             </div>
           </div>
           <button type="submit" class="btn">Continue</button>
-          <button type="button" class="link-button" id="show-code-form">← I actually have a code</button>
+          <button type="button" class="link-button" id="show-code-form">I have an access code</button>
         </form>
 
         <p class="lookup-error" id="lookup-error"></p>
       </div>
 
-      <!-- Shown to new group members after they sign up, until the host approves them -->
-      <div class="lookup pending-notice" id="pending-notice" style="display:none;">
-        <h2>Request sent</h2>
-        <p id="pending-message"></p>
-      </div>
+      <!-- No approval step in the public playground. -->
     </div>
   </div>
 </div>
