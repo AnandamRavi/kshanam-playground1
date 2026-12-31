@@ -1,8 +1,7 @@
-/* Group sign-up: a guest who clicked a link from a group chat enters their
-   group, name, and how to reach them. That goes straight to the Pending
-   Guests tab. They see a thank-you and nothing else (no invitation, no
-   events) until the host approves them, at which point they're notified
-   and get their access code. Used by both the home page and RSVP page. */
+/* Public playground sign-up: a visitor enters their group, name, and
+   contact details. The activity is logged separately, then the visitor gets
+   immediate access to a temporary demo invitation. No host approval or real
+   wedding guest record is created. Used by both the home page and RSVP page. */
 
 (function () {
   const $ = (id) => document.getElementById(id);
