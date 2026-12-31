@@ -409,7 +409,6 @@ function applyRsvpQuestionText(q) {
   setText("group-name-label", "GroupNameLabel", "Which group are you part of?");
   setText("first-name-label", "FirstNameLabel", "First name");
   setText("last-name-label", "LastNameLabel", "Last name");
-  setText("code-label", "CodeLabel", "Access code");
 }
 
 async function init() {
@@ -417,23 +416,6 @@ async function init() {
   applyCoverImage(settings);
   startCountdown(settings);
 
-  document.getElementById("show-group-form").addEventListener("click", () => {
-    document.getElementById("lookup-form").style.display = "none";
-    document.getElementById("show-group-form").style.display = "none";
-    document.getElementById("group-form").style.display = "block";
-  });
-
-  document.getElementById("show-code-form").addEventListener("click", () => {
-    document.getElementById("group-form").style.display = "none";
-    document.getElementById("lookup-form").style.display = "block";
-    document.getElementById("show-group-form").style.display = "block";
-  });
-
-  document.getElementById("lookup-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const code = document.getElementById("code-input").value.trim();
-    if (code) showGuest(code);
-  });
 
   populateGroupDropdown();
   loadRsvpQuestions().then(applyRsvpQuestionText);
