@@ -62,16 +62,11 @@
     return String(col || "").trim() ? "yes" : "no";
   };
 
-  // Only show the group code box for groups that actually have a code.
+  // This is a public playground: visitors do not need a real group code.
   function updateGroupCodeBox() {
-    const sel = $("group-select");
     const wrap = $("reg-group-code-wrap");
-    if (!sel || !wrap) return;
-    const opt = sel.selectedOptions && sel.selectedOptions[0];
-    const flag = opt ? opt.getAttribute("data-has-code") : "";
-    const show = opt && opt.value && flag !== "no";
-    wrap.style.display = show ? "" : "none";
-    if (!show && $("reg-group-code")) $("reg-group-code").value = "";
+    if (wrap) wrap.style.display = "none";
+    if ($("reg-group-code")) $("reg-group-code").value = "";
   }
 
   // Shared with rsvp.js, which has its own WhatsApp field with the same dropdown.
@@ -92,7 +87,7 @@
     const groupName = $("group-select").value;
     const firstName = $("first-name-input").value.trim();
     const lastName = $("last-name-input").value.trim();
-    const groupCode = ($("reg-group-code") || { value: "" }).value.trim();
+    const groupCode = ""; // Playground visitors do not need a real wedding/group code.
     const email = $("reg-email").value.trim();
     const whatsappTyped = $("reg-contact-value").value.trim();
 
@@ -100,7 +95,7 @@
       return showError("Please fill in your group, first name, and last name.");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return showError("Please enter a valid email address — that's how we'll send you your personal link.");
+      return showError("Please enter a valid email address.");
     }
     // WhatsApp is optional, but if they typed a number it has to look right.
     let whatsapp = "";
@@ -139,14 +134,24 @@
       return showError("Something went wrong. Please try again.");
     }
 
-    // Simulated playground confirmation — no real wedding registration.
-    const box = $("lookup") || $("identify-box");
-    if (box) box.style.display = "none";
-
-    $("pending-message").textContent =
-      `Thank you, ${firstName}! Your demo registration has been recorded in the Kshanam Playground. This is only a simulation — no real wedding registration has been created.`;
-
-    $("pending-notice").style.display = "block";
+    // Give the visitor immediate, temporary access to the demo invitation.
+    // The generated code is only a browser-side demo identifier, not a real guest code.
+    const demoCode = "DEMO-" + Date.now().toString(36).toUpperCase();
+    if (typeof window.onGroupAccessGranted !== "function") {
+      btn.disabled = false;
+      btn.textContent = label;
+      return showError("Your demo invitation could not be opened. Please try again.");
+    }
+    try {
+      await window.onGroupAccessGranted({
+        groupName, firstName, lastName, code: demoCode
+      });
+    } catch (ex) {
+      console.error(ex);
+      btn.disabled = false;
+      btn.textContent = label;
+      return showError("Your details were recorded, but the demo invitation could not be loaded. Please try again.");
+    }
   }
   document.addEventListener("DOMContentLoaded", function () {
     const form = $("group-form");
