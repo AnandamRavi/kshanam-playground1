@@ -322,7 +322,17 @@ function setupGreetingBar() {
 }
 
 async function showGuest(code) {
-  const errorEl = document.getElementById("lookup-error");
+  // The homepage does not include the old manual code-entry form, so create
+  // its error message target when the guest-preview URL supplies a code.
+  let errorEl = document.getElementById("lookup-error");
+  if (!errorEl) {
+    errorEl = document.createElement("p");
+    errorEl.id = "lookup-error";
+    errorEl.setAttribute("role", "alert");
+    errorEl.style.cssText = "display:none;color:#8b2525;text-align:center;margin:16px auto;max-width:680px;";
+    const page = document.querySelector(".wrap") || document.body;
+    page.insertBefore(errorEl, page.firstChild);
+  }
   errorEl.style.display = "none";
   errorEl.textContent = "";
 
