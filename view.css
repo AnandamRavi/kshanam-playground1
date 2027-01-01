@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--view-ink); background: var(--view-paper); font: 15px/1.5 "Work Sans", sans-serif; }
 .view-shell { max-width: 1600px; margin: 0 auto; padding: 0 28px 40px; }
-.view-intro { max-width: 1040px; margin: 0 auto; padding: 38px 12px 30px; text-align: center; }
+.view-intro { max-width: 1040px; margin: 0 auto; padding: 38px 24px 30px; text-align: center; background: #f1eae0; border-radius: 14px; }
 .view-brand { margin: 0 0 8px; color: var(--view-maroon); font: 600 15px/1.2 "Work Sans", sans-serif; letter-spacing: .24em; text-transform: uppercase; }
 .view-intro h1 { margin: 0 auto 12px; max-width: 900px; font: 600 clamp(30px, 4vw, 48px)/1.12 "Fraunces", Georgia, serif; }
 .view-intro h1 span { display: block; }
