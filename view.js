@@ -15,7 +15,7 @@
     { id: "home", label: "Home page", url: "guest-home.html", note: "Edit the homepage's key text, cover image and celebration details." },
     { id: "story", label: "Our Story", url: "our-story.html", note: "Edit the story sections, images and supporting text." },
     { id: "events", label: "Events", url: "guest-home.html#events", note: "Edit the sample event details shown on the guest website." },
-    { id: "invite", label: "Invite Builder", url: "invite-preview.html", note: "Customise invitation wording and design settings, then preview the result." }
+    { id: "invite", label: "Invite Builder", url: "invite-builder.html", note: "Choose an invitation style and personalise the key text elements." }
   ];
   let template, saved = null, draft = null, currentPage = websitePages[0];
 
