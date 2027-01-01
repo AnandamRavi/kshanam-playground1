@@ -23,7 +23,7 @@
   // i = italic.
   var DEF = {
     CoverIntro:    { f: "body",    s: 18.8, c: "#f6cf7a", i: 1 },
-    CoverNames:    { f: "display", s: 88.5, c: "#fbe9cf" },
+    CoverNames:    { f: "display", s: 58.5, c: "#fbe9cf" },
     CoverAmp:      { f: "display", s: 52.5, c: "#e9a820" },
     CoverDate:     { f: "body",    s: 13.5, c: "#f6cf7a" },
     CoverVenue:    { f: "body",    s: 11.2, c: "#f6cf7a" },
