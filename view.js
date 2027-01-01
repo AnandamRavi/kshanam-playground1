@@ -159,6 +159,17 @@
         heading.textContent = (item.Name || "Event") + " · Event " + (index + 1);
         form.appendChild(heading);
         ["Name","Date","Time","Location","Attire","Description","ImageURL"].forEach(key => addField(form,key,item[key] || "",v => item[key]=v,key==="Description"));
+        const originalPrefix = "https://anandamravi.github.io/Kshanam/";
+        const currentGame = String(item.EmbedURL || "").startsWith(originalPrefix)
+          ? String(item.EmbedURL).slice(originalPrefix.length)
+          : String(item.EmbedURL || "");
+        addSelect(form, "Interactive game", currentGame, [
+          { value: "", label: "No game" },
+          { value: "Piano/Playalong_keyboard.html", label: "Mehndi — play-along keyboard" },
+          { value: "Maze/DDLJ_Maze.html", label: "Wedding — DDLJ maze" },
+          { value: "Headgear/Headgear.html", label: "Reception — headgear game" }
+        ], value => item.EmbedURL = value);
+        addField(form, "Game credit", item.EmbedCredit || "", value => item.EmbedCredit = value);
       });
     } else if (currentPage.id === "invite") {
       const note = document.createElement("p");
