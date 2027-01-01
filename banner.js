@@ -11,11 +11,12 @@ async function findTabBanner(banner) {
   const found = { url: "", credit: "" };
   const tabKey = banner.getAttribute("data-tab");
   const tabUrl = tabKey && CONFIG[tabKey];
-  if (!tabUrl || tabUrl.startsWith("PASTE_")) return found;
+  if (tabKey !== "STORY_CSV_URL" && (!tabUrl || tabUrl.startsWith("PASTE_"))) return found;
 
   try {
-    const res = await fetch(tabUrl, { cache: "no-store" });
-    const { data } = Papa.parse(await res.text(), { header: true, skipEmptyLines: true });
+    const data = tabKey === "STORY_CSV_URL"
+      ? await fetchDemoTab("story")
+      : Papa.parse(await (await fetch(tabUrl, { cache: "no-store" })).text(), { header: true, skipEmptyLines: true }).data;
     for (const r of data) {
       const key = (r.Key || "").trim();
       if (!found.url) {
