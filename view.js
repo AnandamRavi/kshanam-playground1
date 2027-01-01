@@ -14,12 +14,11 @@
     { id: "events", label: "Events", url: "guest-home.html#events", note: "The Events section of the guest-facing homepage." },
     { id: "invite", label: "Invite Builder", url: "invite-preview.html", note: "Preview the invitation generated from the demo wedding information." }
   ];
-  const sheetTabs = ["Settings", "Story", "Events", "Groups", "Invitations", "Demo Sessions", "Guests"];
 
   function selectPage(page) {
     iframe.src = page.url;
-    workspaceLabel.textContent = "Website preview · " + page.label;
     iframe.title = "Kshanam website preview — " + page.label;
+    workspaceLabel.textContent = "Website preview · " + page.label;
     selectionTitle.textContent = page.label;
     selectionText.textContent = page.note;
     document.querySelectorAll("#website-options .option-button").forEach(button => {
@@ -27,30 +26,27 @@
     });
   }
 
-  function showSheetTab(tab) {
-    // Google Sheets requires a numeric gid, not a tab name in the range parameter.
-    // Embed the whole workbook so its native sheet tabs remain available.
+  function showWorkbook() {
     iframe.src = spreadsheetUrl;
-    iframe.title = "Kshanam Demo Data spreadsheet — " + tab + " tab";
-    workspaceLabel.textContent = "Google Sheets · " + tab;
-    selectionTitle.textContent = tab;
-    selectionText.textContent = "The complete Kshanam Demo Data workbook is embedded in view-only mode. Use its native tabs along the bottom to switch sheets.";
-    document.querySelectorAll("#sheet-options .option-button").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.sheet === tab));
-    });
+    iframe.title = "Kshanam Demo Data spreadsheet";
+    workspaceLabel.textContent = "Google Sheets · Demo Data workbook";
+    selectionTitle.textContent = "Demo Data workbook";
+    selectionText.textContent = "The complete workbook is embedded on the left. Switch sheets using the spreadsheet's own tabs along the bottom; the workbook is view-only.";
   }
 
   function setMode(mode) {
     const isWebsite = mode === "website";
     modeTabs.forEach(button => button.setAttribute("aria-selected", String(button.dataset.mode === mode)));
     websiteOptions.style.display = isWebsite ? "grid" : "none";
-    sheetOptions.style.display = isWebsite ? "none" : "grid";
-    document.getElementById("control-heading").textContent = isWebsite ? "Website pages" : "Google Sheets tabs";
+    // Sheet navigation stays inside Google Sheets. Do not duplicate its tabs
+    // in this panel, where they could be confused with website controls.
+    sheetOptions.style.display = "none";
+    document.getElementById("control-heading").textContent = isWebsite ? "Website pages" : "Google Sheets";
     document.getElementById("control-description").textContent = isWebsite
       ? "Choose a page to explore it in the guest-facing website."
-      : "The complete workbook is shown on the left. Use the native sheet tabs inside it to switch tabs.";
+      : "Explore the demo workbook in the workspace. Use its own tabs to switch sheets.";
     if (isWebsite) selectPage(websitePages[0]);
-    else showSheetTab(sheetTabs[0]);
+    else showWorkbook();
   }
 
   websiteOptions.addEventListener("click", event => {
@@ -58,10 +54,6 @@
     if (!button) return;
     const page = websitePages.find(item => item.id === button.dataset.page);
     if (page) selectPage(page);
-  });
-  sheetOptions.addEventListener("click", event => {
-    const button = event.target.closest("[data-sheet]");
-    if (button) showSheetTab(button.dataset.sheet);
   });
   modeTabs.forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
 
@@ -73,15 +65,6 @@
     button.setAttribute("aria-pressed", "false");
     button.textContent = page.label;
     websiteOptions.appendChild(button);
-  });
-  sheetTabs.forEach(tab => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "option-button";
-    button.dataset.sheet = tab;
-    button.setAttribute("aria-pressed", "false");
-    button.textContent = tab;
-    sheetOptions.appendChild(button);
   });
 
   selectPage(websitePages[0]);
