@@ -38,7 +38,7 @@ async function loadGuests() {
     const text = await res.text();
     const { data } = Papa.parse(text, { header: true, skipEmptyLines: true });
 
-    const base = window.location.origin + window.location.pathname.replace(/admin\.html$/, "index.html");
+    const base = window.location.origin + window.location.pathname.replace(/admin\.html$/, "guest-home.html");
     const tbody = document.getElementById("link-body");
 
     tbody.innerHTML = data
