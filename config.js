@@ -38,6 +38,7 @@ const CONFIG = {
   // See README.md, "Setting up RSVP" for how to get this.
   RSVP_ENDPOINT_URL: "https://script.google.com/macros/s/AKfycbzIOVVDPcL1A3KbBvBsh5OEUyVjGeTlan0KrrEAvzCFlvXqbf7ACSoZuebb7RCkEsGx/exec",
      // Separate endpoint for playground engagement tracking.
+  DEMO_BACKEND_URL: "https://script.google.com/macros/s/AKfycbwCLrb4A3YfVx7qcrNAJj6HMQ1TYNdEfLN-__tR4NI6Up-M5gWzDwYKPO7IBYlHrlpa/exec",
   PLAYGROUND_TRACKER_URL: "https://script.google.com/macros/s/AKfycbzNhMFpPrYFBsrqo3VM7VMiBAkk3S-WfuXu54c0LT7YsBuX3ZqncnHucLHmpyc6qSWA/exec",
 };
 
