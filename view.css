@@ -81,3 +81,30 @@ body { margin: 0; color: var(--view-ink); background: var(--view-paper); font: 1
 .editor-save { border:1px solid var(--view-maroon); background:var(--view-maroon); color:#fff; }
 .editor-discard { border:1px solid var(--view-line); background:#fff; color:var(--view-ink); }
 .editor-actions button:disabled { opacity:.55; cursor:wait; }
+
+
+/* Make the editing step unmistakable and distinguish it from page selection. */
+.option-button::after {
+  content: "✎ Edit";
+  color: var(--view-maroon);
+  font: 600 11px/1 "Work Sans", sans-serif;
+  letter-spacing: .02em;
+}
+.option-button[aria-pressed="true"]::after {
+  content: "✎ Editing";
+}
+.editor-section-title {
+  margin: 16px 0 3px;
+  padding-top: 16px;
+  border-top: 2px solid #c8a66c;
+  color: var(--view-maroon);
+  font: 600 20px/1.2 "Fraunces", Georgia, serif;
+}
+.editor-section-intro {
+  margin: 0;
+  color: var(--view-muted);
+  font-size: 12px;
+}
+#editor-area {
+  scroll-margin: 18px;
+}
