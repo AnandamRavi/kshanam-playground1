@@ -134,3 +134,27 @@
 .iv-solo .iv-FamilyJoy { margin-top: calc(var(--u) * 9); }
 .iv-stime { margin-top: calc(var(--u) * 3); }
 .iv-attire-k { font-style: normal; }
+
+
+/* Keep the couple's names visually centred on the cover, independently
+   of the introductory line above. */
+.iv-cover-intro {
+  position: absolute;
+  top: calc(var(--u) * 171);
+  left: 0;
+  right: 0;
+  padding: 0 calc(var(--u) * 50);
+  text-align: center;
+}
+.iv-cover .iv-names {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  margin-top: 0;
+  padding: 0 calc(var(--u) * 50);
+}
+.iv-cover .iv-names .iv-n1 {
+  margin-top: 0;
+}
