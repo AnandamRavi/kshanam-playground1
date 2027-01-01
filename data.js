@@ -44,7 +44,7 @@ async function loadDemoSettings() {
   rows.forEach((row) => {
     const key = String(row.Key || "").trim();
     const value = String(row.Value || "").trim();
-    if (key) settings[key] = /^<\\s*(enter|add|optional)\\b[\\s\\S]*>$/i.test(value) ? "" : value;
+    if (key) settings[key] = /^<\s*(enter|add|optional)\b[\s\S]*>$/i.test(value) ? "" : value;
   });
   return settings;
 }
