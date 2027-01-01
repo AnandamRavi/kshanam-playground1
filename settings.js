@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   const safeFonts = { Fraunces: '"Fraunces", Georgia, serif', "Work Sans": '"Work Sans", Arial, sans-serif', Georgia: 'Georgia, serif', Arial: 'Arial, sans-serif' };
   if (title) {
     if (safeFonts[settings.HeroTitleFont]) title.style.fontFamily = safeFonts[settings.HeroTitleFont];
-    if (settings.HeroTitleSize && Number.isFinite(Number(settings.HeroTitleSize))) title.style.fontSize = Math.min(120, Math.max(32, Number(settings.HeroTitleSize))) + "px";
+    title.style.fontSize = Math.min(120, Math.max(20, Number(settings.HeroTitleSize) || 28)) + "px";
   }
   if (eyebrow) {
     if (safeFonts[settings.HeroEyebrowFont]) eyebrow.style.fontFamily = safeFonts[settings.HeroEyebrowFont];
