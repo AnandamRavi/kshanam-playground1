@@ -179,9 +179,9 @@ let GROUPS_DATA = [];
 
 async function populateGroupDropdown() {
   const select = document.getElementById("group-select");
-  if (!select || !CONFIG.GROUPS_CSV_URL || CONFIG.GROUPS_CSV_URL.startsWith("PASTE_")) return;
+  if (!select) return;
   try {
-    GROUPS_DATA = await fetchCsv(CONFIG.GROUPS_CSV_URL);
+    GROUPS_DATA = await fetchDemoTab("groups");
     const options = GROUPS_DATA
       .filter((g) => g.GroupName)
       .map((g) => `<option value="${g.GroupName}" data-has-code="${window.groupHasCode(g)}">${g.GroupName}</option>`)
@@ -194,7 +194,7 @@ async function populateGroupDropdown() {
 
 // Called by register.js after a visitor submits the public playground sign-up form.
 window.onGroupAccessGranted = async function (info) {
-  const allEvents = await fetchCsv(CONFIG.EVENTS_CSV_URL);
+  const allEvents = await fetchDemoTab("events");
   const group = GROUPS_DATA.find((g) => normalize(g.GroupName) === normalize(info.groupName));
   const invitedIds = splitEventIds(group ? group.Events : "").map(normalize);
   const guestEvents = allEvents
@@ -243,9 +243,7 @@ async function showIdentified(guestEvents) {
 
   let invitations = [];
   try {
-    if (CONFIG.INVITATIONS_CSV_URL && !CONFIG.INVITATIONS_CSV_URL.startsWith("PASTE_")) {
-      invitations = await fetchCsv(CONFIG.INVITATIONS_CSV_URL);
-    }
+    invitations = await fetchDemoTab("invitations");
   } catch (err) { console.error(err); }
   const comboKey = normalizeEventCombo(guestEvents.map((e) => e.ID).join(";"));
   const match = invitations.find((inv) => normalizeEventCombo(inv.Events) === comboKey);
@@ -310,11 +308,9 @@ async function showGuest(code) {
   let guests, events, invitations;
   try {
     [guests, events, invitations] = await Promise.all([
-      fetchCsv(CONFIG.GUESTS_CSV_URL),
-      fetchCsv(CONFIG.EVENTS_CSV_URL),
-      CONFIG.INVITATIONS_CSV_URL && !CONFIG.INVITATIONS_CSV_URL.startsWith("PASTE_")
-        ? fetchCsv(CONFIG.INVITATIONS_CSV_URL)
-        : Promise.resolve([]),
+      fetchDemoTab("guests"),
+      fetchDemoTab("events"),
+      fetchDemoTab("invitations"),
     ]);
   } catch (err) {
     errorEl.textContent = "We're having trouble loading the guest list right now — please try again shortly.";
@@ -417,11 +413,22 @@ async function init() {
   startCountdown(settings);
 
 
-  populateGroupDropdown();
   loadRsvpQuestions().then(applyRsvpQuestionText);
 
+  // The public playground opens directly into a sample guest experience.
+  // A supplied guest code can still be used for testing; otherwise use the
+  // first fictional demo guest so visitors are not asked to register.
   const codeFromUrl = getParam("g");
-  if (codeFromUrl) showGuest(codeFromUrl);
+  if (codeFromUrl) {
+    await showGuest(codeFromUrl);
+  } else {
+    try {
+      const guests = await fetchDemoTab("guests");
+      if (guests.length && guests[0].Code) await showGuest(guests[0].Code);
+    } catch (err) {
+      console.error("Could not load the sample guest experience:", err);
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);

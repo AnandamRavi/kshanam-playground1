@@ -1,14 +1,7 @@
 async function loadStory() {
   const container = document.getElementById("story-content");
-  if (!CONFIG.STORY_CSV_URL || CONFIG.STORY_CSV_URL.startsWith("PASTE_")) {
-    container.innerHTML = "<p>Add your Story tab link to config.js to show your story here.</p>";
-    return;
-  }
-
   try {
-    const res = await fetch(CONFIG.STORY_CSV_URL, { cache: "no-store" });
-    const text = await res.text();
-    const { data } = Papa.parse(text, { header: true, skipEmptyLines: true });
+    const data = await fetchDemoTab("story");
 
     const rows = data
       .filter((r) => r.Heading || r.Text)
