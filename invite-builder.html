@@ -51,7 +51,7 @@
 <body>
 <header>
   <h1>Invitation builder</h1>
-  <p>Names, dates, venue and family details come from your Google Sheet tabs. Use this page to try fonts, sizes, colours and images and see the invite update live, then press Save to sheet. Nothing is written to your sheet until you do.</p>
+  <p>Try fonts, sizes, colours, images and invitation templates. Your changes are saved privately to your own playground session; they never change the original wedding site or its spreadsheet.</p>
 </header>
 
 <main class="b-grid">
@@ -62,15 +62,15 @@
     <div class="b-card">
       <strong>Your changes</strong>
       <p class="b-status" id="status">No changes yet.</p>
-      <textarea id="out" readonly placeholder="Rows to paste into the Settings tab will appear here."></textarea>
+      <textarea id="out" readonly placeholder="Your changed invitation settings will appear here."></textarea>
       <div class="b-chips">
-        <button class="primary" id="save" type="button">Save to sheet</button>
-        <button id="copy" type="button">Copy for Settings tab</button>
-        <button id="dl" type="button">Download CSV</button>
+        <button class="primary" id="save" type="button">Save my demo</button>
+        <button id="copy" type="button">Copy changes</button>
+        <button id="dl" type="button">Download changes CSV</button>
         <button id="reset" type="button">Undo all changes</button>
       </div>
       <p class="b-status" id="saveMsg"></p>
-      <p class="b-hint">"Save to sheet" writes your changes into the Settings tab for you (it asks for your passcode the first time). Prefer to do it by hand? Paste the copied rows: in your Settings tab, paste into the first empty Key cell: the two columns (Key, Value) fill in. If a Key already exists higher up, the lower row wins.</p>
+      <p class="b-hint">Save my demo stores these changes in your private playground session only. Copy and download are for your own reference; they do not update any wedding spreadsheet.</p>
     </div>
   </section>
 </main>
@@ -78,13 +78,20 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="config.js"></script>
+<script src="demo-session.js?v=1"></script>
 <script src="settings.js?v=3"></script>
 <script src="invite.js?v=8"></script>
 <script>
 (async function () {
   const D = renderGeneratedInvite.defaults, DEF = D.DEF, TEXT = D.TEXT;
-  const sheet = await loadSettings();
-  const base = Object.assign({}, TEXT, sheet);          // what the site uses today
+  // Load the playground's copied demo settings, never the original wedding Settings tab.
+  const demoTemplate = await DEMO_SESSION.getTemplate();
+  const sheet = {};
+  (demoTemplate.settings || []).slice(1).forEach(row => {
+    if (row && row[0]) sheet[String(row[0]).trim()] = String(row[1] == null ? "" : row[1]).trim();
+  });
+  const remoteSession = await DEMO_SESSION.getSession();
+  const base = Object.assign({}, TEXT, sheet);          // demo template settings + invitation defaults
   // template sets
   let tplIds = ["marigold"];
   try { const r = await fetch("templates/index.json", { cache: "no-cache" }); if (r.ok) tplIds = (await r.json()).templates || tplIds; } catch (e) {}
@@ -166,7 +173,11 @@
     read() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } },
     write(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {} }
   };
-  const saved = store.read();
+  const localSaved = store.read();
+  const remoteSaved = remoteSession.inviteDesign && typeof remoteSession.inviteDesign === "object"
+    ? remoteSession.inviteDesign : {};
+  const saved = Object.assign({}, localSaved, remoteSaved);
+  if (remoteSaved.vals) saved.vals = remoteSaved.vals;
   if (saved.template && saved.template !== vals.InviteTemplate) { vals.InviteTemplate = saved.template; await loadTpl(saved.template); items.forEach(it => { if (it.key !== "InviteTemplate") vals[it.key] = baseline(it); }); }
   items.forEach(it => { if (it.key !== "InviteTemplate" && saved.vals && saved.vals[it.key] !== undefined) vals[it.key] = String(saved.vals[it.key]); });
   const byKey = {}; items.forEach(it => { byKey[it.key] = it; });
@@ -305,34 +316,20 @@
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "invite-settings.csv"; a.click();
   });
-  const PASS_KEY = "inviteBuilder.pass";
   document.getElementById("save").addEventListener("click", async e => {
     const btn = e.currentTarget, msg = document.getElementById("saveMsg");
     const ch = changed();
-    if (!ch.length) { msg.textContent = "Nothing to save: the sheet already matches what you see."; return; }
-    if (!CONFIG.RSVP_ENDPOINT_URL || /^PASTE_/.test(CONFIG.RSVP_ENDPOINT_URL)) { msg.textContent = "Saving needs the Apps Script web app address (RSVP_ENDPOINT_URL in config.js)."; return; }
-    let pass = ""; try { pass = localStorage.getItem(PASS_KEY) || ""; } catch (x) {}
-    if (!pass) { pass = (prompt("Enter your invite passcode (the INVITE_ADMIN_PASSCODE you set in Apps Script):") || "").trim(); if (!pass) return; }
+    if (!ch.length) { msg.textContent = "No changes to save yet."; return; }
     btn.disabled = true; btn.textContent = "Saving…"; msg.textContent = "";
-    const payload = { mode: "inviteSettings", passcode: pass, settings: {} };
-    ch.forEach(it => { payload.settings[it.key] = vals[it.key]; });
+    const content = { template: vals.InviteTemplate, vals: {} };
+    ch.forEach(it => { content.vals[it.key] = vals[it.key]; });
     try {
-      const res = await fetch(CONFIG.RSVP_ENDPOINT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-      const j = await res.json();
-      if (j.status === "ok") {
-        try { localStorage.setItem(PASS_KEY, pass); } catch (x) {}
-        const failed = j.failed || [];
-        Object.keys(payload.settings).forEach(k => { if (failed.indexOf(k) < 0) sheet[k] = payload.settings[k]; });
-        msg.textContent = "Saved to your Settings tab (" + (j.replaced || 0) + " replaced, " + (j.added || 0) + " added). The live site can take a minute or two to show it." +
-          (failed.length ? " Couldn't save " + failed.length + " setting(s) because those cells are locked: " + failed.join(", ") + ". In your sheet, run RSVP Tools > Build Start Here tab, then press Save to sheet again." : "");
-        refresh();
-      } else {
-        if (/passcode/i.test(j.message || "")) { try { localStorage.removeItem(PASS_KEY); } catch (x) {} }
-        msg.textContent = "Not saved: " + (j.message || "unknown error");
-      }
+      await DEMO_SESSION.save("saveInvite", content);
+      store.write({ template: vals.InviteTemplate, vals: content.vals, picks: [...picks.querySelectorAll("input:checked")].map(i => i.value) });
+      msg.textContent = "Your changes have been sent to your private demo session. Refresh this page to check that they load again.";
     } catch (err) {
-      msg.textContent = "Couldn't confirm the save. Check your Settings tab; if the rows aren't there, use Copy for Settings tab.";
-    } finally { btn.disabled = false; btn.textContent = "Save to sheet"; }
+      msg.textContent = "Could not save your demo changes: " + (err.message || "please try again.");
+    } finally { btn.disabled = false; btn.textContent = "Save my demo"; }
   });
   refresh(); draw();
 })();
