@@ -1674,3 +1674,27 @@ textarea:focus {
     padding: 18px 18px 22px;
   }
 }
+
+
+/* Homepage navigation: one continuous translucent band, not individual tiles. */
+.home-hero .site-nav-links {
+  background: rgba(24, 19, 19, 0.30);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+  padding: 0 clamp(12px, 2vw, 26px);
+}
+.home-hero .site-nav-links a {
+  background: transparent !important;
+}
+.home-hero .site-nav.is-grid .site-nav-links {
+  gap: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: rgba(24, 19, 19, 0.30);
+}
+.home-hero .site-nav.is-grid .site-nav-links a:hover,
+.home-hero .site-nav.is-grid .site-nav-links a.active {
+  background: transparent !important;
+}
