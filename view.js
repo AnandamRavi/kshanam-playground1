@@ -74,6 +74,43 @@
   function addField(container, label, value, change, multiline) {
     container.appendChild(field(label, value, change, multiline));
   }
+  function addSelect(container, label, value, options, change) {
+    const wrap = document.createElement("label");
+    wrap.className = "editor-field";
+    const title = document.createElement("span");
+    title.textContent = label;
+    const select = document.createElement("select");
+    options.forEach(option => {
+      const item = document.createElement("option");
+      item.value = option.value;
+      item.textContent = option.label;
+      select.appendChild(item);
+    });
+    select.value = value || options[0].value;
+    select.addEventListener("change", () => { change(select.value); setStatus("Unsaved changes"); });
+    wrap.append(title, select);
+    container.appendChild(wrap);
+  }
+  function addNumberField(container, label, value, min, max, change) {
+    const wrap = document.createElement("label");
+    wrap.className = "editor-field";
+    const title = document.createElement("span");
+    title.textContent = label + " (px)";
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = String(min);
+    input.max = String(max);
+    input.step = "1";
+    input.value = value || "";
+    input.placeholder = "Default";
+    input.addEventListener("input", () => {
+      const number = input.value === "" ? "" : Math.min(max, Math.max(min, Number(input.value)));
+      change(number);
+      setStatus("Unsaved changes");
+    });
+    wrap.append(title, input);
+    container.appendChild(wrap);
+  }
   function renderEditor() {
     editor.innerHTML = "";
     const heading = document.createElement("h4");
@@ -91,6 +128,22 @@
         ["CoverImageCredit","Image credit"],["CountdownTarget","Countdown date and time"],["VenueDetails","Venue details"],["FooterText","Footer text"]
       ];
       keys.forEach(([key,label]) => addField(form,label,draft.pageContent.settings[key] || "",v => draft.pageContent.settings[key]=v));
+
+      const styleHeading = document.createElement("h4");
+      styleHeading.className = "editor-subheading";
+      styleHeading.textContent = "Text styling";
+      form.appendChild(styleHeading);
+      const fonts = [
+        { value: "Fraunces", label: "Elegant serif (Fraunces)" },
+        { value: "Work Sans", label: "Clean sans-serif (Work Sans)" },
+        { value: "Georgia", label: "Classic serif (Georgia)" },
+        { value: "Arial", label: "Simple sans-serif (Arial)" }
+      ];
+      const settings = draft.pageContent.settings;
+      addSelect(form, "Main heading font", settings.HeroTitleFont || "Fraunces", fonts, v => settings.HeroTitleFont = v);
+      addNumberField(form, "Main heading size", settings.HeroTitleSize, 32, 120, v => settings.HeroTitleSize = v);
+      addSelect(form, "Introductory line font", settings.HeroEyebrowFont || "Fraunces", fonts, v => settings.HeroEyebrowFont = v);
+      addNumberField(form, "Introductory line size", settings.HeroEyebrowSize, 12, 40, v => settings.HeroEyebrowSize = v);
     } else if (currentPage.id === "story") {
       draft.pageContent.story.forEach((item,index) => {
         const heading = document.createElement("h4");
