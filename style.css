@@ -1598,3 +1598,26 @@ textarea:focus {
 #site-footer{padding:34px 24px;text-align:center;background:#eee5d9;color:var(--muted);font-family:var(--serif);font-style:italic}
 @media(max-width:760px){.home-hero{height:700px;min-height:620px;max-height:82svh}.home-hero-content{padding:0 20px 42px}.home-hero .site-nav{justify-content:center;gap:10px 18px;padding-top:20px}.home-hero .site-nav a{font-size:10px;letter-spacing:.07em}.home-hero-inner{padding:36px 0 0}.home-hero-inner h1{font-size:clamp(43px,12vw,66px)}.home-hero .countdown{gap:clamp(12px,4vw,24px)}.home-welcome-shell .lookup{padding:42px 10px 34px}#events{padding:40px 0 60px}.event,.event:nth-child(even){display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:34px 0}.event img.event-media{order:0!important;margin:10px 0 0}.event .event-credit{margin:0}.event .embed-wrap{margin-top:14px}}
 @media(max-width:420px){.home-hero{min-height:590px;height:650px}.home-hero .site-nav{gap:8px 13px}.home-hero .site-nav a{font-size:9px}.home-hero .countdown{gap:10px}.home-hero .countdown-unit{min-width:38px}}
+
+
+/* Keep homepage hero copy readable over any chosen cover image. */
+.home-hero-inner {
+  width: min(900px, 100%);
+  padding: clamp(26px, 4vw, 42px) clamp(24px, 5vw, 58px);
+  margin: auto auto 0;
+  background: rgba(25, 19, 18, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  box-shadow: 0 12px 42px rgba(0, 0, 0, 0.18);
+}
+.home-hero-inner h1 {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.32);
+}
+@media (max-width: 760px) {
+  .home-hero-inner {
+    padding: 25px 20px 28px;
+    margin-bottom: 0;
+  }
+}
