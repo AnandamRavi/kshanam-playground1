@@ -6,7 +6,7 @@
   "fonts": { "display": "Cinzel", "body": "Cormorant Garamond" },
   "scale": 0.92,
   "colors": { "cardBg": "#f7f0e4", "cardBorder": "#b08d3c", "rule": "#d9c48a", "coverBg": "#16264a", "sceneBg": "#2b2350", "backBg": "#16264a" },
-  "css": "style.css",
+  "css": "style.css?v=2",
   "elements": {
     "CoverIntro": {"color": "#e9d6a0"}, "CoverNames": {"color": "#f8f1e3"}, "CoverAmp": {"color": "#d4af61"},
     "CoverDate": {"color": "#e9d6a0"}, "CoverVenue": {"color": "#e9d6a0"},
