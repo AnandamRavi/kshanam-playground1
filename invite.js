@@ -192,8 +192,8 @@
     // title such as "Raj and Sim's Big Wedding" rather than printing the whole
     // title as one of the names.
     var titleNames = String(S.HeroTitle || "").trim()
-      .replace(/['’]s?\\s+(?:the\\s+)?(?:big\\s+)?wedding.*$/i, "")
-      .split(/\\s+(?:and|&)\\s+|\\s*&\\s*/i).map(function (x) { return x.trim(); }).filter(Boolean);
+      .replace(/['’]s?\s+(?:the\s+)?(?:big\s+)?wedding.*$/i, "")
+      .split(/\s+(?:and|&)\s+|\s*&\s*/i).map(function (x) { return x.trim(); }).filter(Boolean);
     if (!full1 && !full2 && !S.InviteName1 && !S.InviteName2 && titleNames.length === 2) {
       full1 = titleNames[0]; full2 = titleNames[1];
     }
