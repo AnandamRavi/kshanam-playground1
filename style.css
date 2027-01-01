@@ -1712,3 +1712,23 @@ textarea:focus {
     max-height: none;
   }
 }
+
+/* Size the translucent homepage copy panel to its contents, with a small
+   consistent breathing space and a viewport-safe maximum on narrow screens. */
+.home-hero-inner {
+  display: table;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  padding: clamp(14px, 1.8vw, 22px) clamp(18px, 2.4vw, 30px);
+}
+.home-hero-inner h1 {
+  max-width: none;
+}
+@media (max-width: 760px) {
+  .home-hero-inner {
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    padding: 14px 16px 18px;
+  }
+}
