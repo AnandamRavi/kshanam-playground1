@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="view.css?v=10">
+<link rel="stylesheet" href="view.css?v=11">
 </head>
 <body>
 <main class="view-shell">
@@ -31,6 +31,16 @@
         <div class="workspace-top">
           <div class="workspace-label"><span class="status-dot"></span><span id="workspace-label">Website preview · Home page</span></div>
           <span class="workspace-note">Interactive workspace</span>
+        </div>
+        <div class="preview-toolbar" id="preview-toolbar">
+          <div class="preview-view-toggle" role="group" aria-label="Preview type">
+            <button type="button" class="preview-mode-button is-active" data-preview-mode="public" aria-pressed="true">Public view</button>
+            <button type="button" class="preview-mode-button" data-preview-mode="guest" aria-pressed="false">Guest test view</button>
+          </div>
+          <label class="guest-preview-picker" id="guest-preview-picker" hidden>
+            <span>Preview as</span>
+            <select id="sample-guest-select" aria-label="Choose a sample guest"><option value="">Choose a sample guest</option></select>
+          </label>
         </div>
         <div class="workspace-frame-wrap">
           <iframe id="site-workspace" title="Kshanam guest website preview" src="guest-home.html"></iframe>
@@ -69,6 +79,6 @@
 </main>
 <script src="config.js"></script>
 <script src="demo-session.js"></script>
-<script src="view.js?v=5"></script>
+<script src="view.js?v=6"></script>
 </body>
 </html>
