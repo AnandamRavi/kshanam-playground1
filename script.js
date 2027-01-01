@@ -94,6 +94,17 @@ function formatDate(raw) {
   });
 }
 
+function formatEventTime(raw) {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  // Google Sheets can return time-only cells as dates based on 30 Dec 1899.
+  if (/^1899-12-30T/i.test(value)) {
+    const date = new Date(value);
+    if (!isNaN(date)) return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  return value;
+}
+
 function capitalize(s) {
   s = (s || "").trim();
   return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : "";
@@ -122,7 +133,7 @@ function renderEvents(events) {
 
   container.innerHTML = events
     .map((ev) => {
-      const dateLine = [formatDate(ev.Date), ev.Time].filter(Boolean).join(" · ");
+      const dateLine = [formatDate(ev.Date), formatEventTime(ev.Time)].filter(Boolean).join(" · ");
       const imageUrl = resolveImageUrl(ev.ImageURL);
       const embedUrl = resolveEmbedUrl(ev.EmbedURL);
 
