@@ -39,28 +39,12 @@ let __settingsCache = null;
 
 async function loadSettings() {
   if (__settingsCache) return __settingsCache;
-
-  if (!CONFIG.SETTINGS_CSV_URL || CONFIG.SETTINGS_CSV_URL.startsWith("PASTE_")) {
-    __settingsCache = {};
-    return __settingsCache;
-  }
-
   try {
-    const res = await fetch(CONFIG.SETTINGS_CSV_URL, { cache: "no-store" });
-    const text = await res.text();
-    const { data } = Papa.parse(text, { header: true, skipEmptyLines: true });
-
-    const map = {};
-    data.forEach((row) => {
-      if (row.Key) map[row.Key.trim()] = (row.Value || "").trim();
-    });
-
-    __settingsCache = map;
+    __settingsCache = await loadDemoSettings();
   } catch (err) {
-    console.error("Could not load Settings sheet:", err);
+    console.error("Could not load demo Settings tab:", err);
     __settingsCache = {};
   }
-
   return __settingsCache;
 }
 
