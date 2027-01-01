@@ -89,7 +89,12 @@
     if (row && row[0]) sheet[String(row[0]).trim()] = String(row[1] == null ? "" : row[1]).trim();
   });
   const remoteSession = await DEMO_SESSION.getSession();
-  const base = Object.assign({}, TEXT, sheet);          // demo template settings + invitation defaults
+  // The website editor saves visitor-specific page settings separately from
+  // the copied template. Include those edits so shared text such as HeroTitle
+  // is reflected in the invitation as soon as the builder opens.
+  const pageSettings = remoteSession.pageContent && remoteSession.pageContent.settings
+    ? remoteSession.pageContent.settings : {};
+  const base = Object.assign({}, TEXT, sheet, pageSettings); // visitor edits take precedence
   // template sets
   let tplIds = ["marigold"];
   try { const r = await fetch("templates/index.json", { cache: "no-cache" }); if (r.ok) tplIds = (await r.json()).templates || tplIds; } catch (e) {}
@@ -226,7 +231,7 @@
   async function draw() {
     const on = [...picks.querySelectorAll("input:checked")].map(i => i.value);
     const chosen = events.filter(e => on.indexOf(e.ID) > -1).sort((a, b) => dateOf(a) - dateOf(b));
-    const eff = Object.assign({}, sheet);
+    const eff = Object.assign({}, sheet, pageSettings);
     changed().forEach(it => { eff[it.key] = vals[it.key]; });
     const old = document.querySelector(".iv-deck"), left = old ? old.scrollLeft : 0;
     await renderGeneratedInvite({ container: document.getElementById("invitation-embed"), events: chosen, settings: eff, party: [] });
