@@ -141,7 +141,7 @@
       ];
       const settings = draft.pageContent.settings;
       addSelect(form, "Main heading font", settings.HeroTitleFont || "Fraunces", fonts, v => settings.HeroTitleFont = v);
-      addNumberField(form, "Main heading size", settings.HeroTitleSize, 32, 120, v => settings.HeroTitleSize = v);
+      addNumberField(form, "Main heading size", settings.HeroTitleSize || 28, 20, 120, v => settings.HeroTitleSize = v);
       addSelect(form, "Introductory line font", settings.HeroEyebrowFont || "Fraunces", fonts, v => settings.HeroEyebrowFont = v);
       addNumberField(form, "Introductory line size", settings.HeroEyebrowSize, 12, 40, v => settings.HeroEyebrowSize = v);
     } else if (currentPage.id === "story") {
