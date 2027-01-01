@@ -106,7 +106,9 @@
     const hashAt = currentPage.url.indexOf("#");
     const base = hashAt >= 0 ? currentPage.url.slice(0, hashAt) : currentPage.url;
     const hash = hashAt >= 0 ? currentPage.url.slice(hashAt) : "";
-    iframe.src = base + (base.includes("?") ? "&" : "?") + "preview=" + Date.now() + hash;
+    const page = Object.assign({}, currentPage, { url: base + hash });
+    const previewUrl = pagePreviewUrl(page);
+    iframe.src = previewUrl + (previewUrl.includes("?") ? "&" : "?") + "preview=" + Date.now();
   }
   function setStatus(message, isError) {
     status.textContent = message || "";
@@ -270,9 +272,18 @@
     renderEditor();
     setStatus("Changes discarded. Showing your last saved version.");
   }
+  function pagePreviewUrl(page) {
+    let url = page.url;
+    // Keep the selected sample guest active when the control panel changes
+    // between website sections. The Invite Builder is a separate authoring tool.
+    if (previewMode === "guest" && guestSelect && guestSelect.value && page.id !== "invite") {
+      url += (url.includes("?") ? "&" : "?") + "g=" + encodeURIComponent(guestSelect.value);
+    }
+    return url;
+  }
   function selectPage(page, revealEditor = false) {
     currentPage = page;
-    iframe.src = page.url;
+    iframe.src = pagePreviewUrl(page);
     iframe.title = "Kshanam website preview — " + page.label;
     workspaceLabel.textContent = "Website preview · " + page.label;
     selectionTitle.textContent = page.label;
