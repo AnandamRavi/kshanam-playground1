@@ -28,6 +28,7 @@ function applyDemoDraft(payload) {
     Object.keys(settings).forEach(key => {
       const i = rows.findIndex((row, n) => n > 0 && String(row[keyCol]) === key);
       if (i >= 0) rows[i][valueCol] = settings[key];
+      else rows.push([key, settings[key]]);
     });
     payload.settings = rows;
   }
