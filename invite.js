@@ -277,7 +277,7 @@
     useTemplateCss(T);
     var S = Object.assign({}, TEXT_DEFAULTS, templateSettings(T));
     Object.keys(opts.settings || {}).forEach(function (k) { if (opts.settings[k] !== "") S[k] = opts.settings[k]; });
-    var party = await loadParty();
+    var party = Array.isArray(opts.party) ? opts.party : await loadParty();
     var P = people(party, S);
     var loc = S.InviteLocale;
     var used = {};
