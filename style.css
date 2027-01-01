@@ -1621,3 +1621,56 @@ textarea:focus {
     margin-bottom: 0;
   }
 }
+
+
+/* Homepage hero refinement: lighter, more compact copy panel. */
+.home-hero-inner {
+  width: min(760px, 100%);
+  padding: clamp(18px, 2.5vw, 28px) clamp(22px, 3.5vw, 42px);
+  background: rgba(20, 16, 16, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+.home-hero-inner h1 {
+  margin-bottom: 14px;
+}
+.home-hero-inner .hero-eyebrow {
+  margin-bottom: 10px;
+}
+.home-hero .countdown-label {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Homepage navigation: transparent over the photograph, one rule only. */
+.home-hero .site-nav {
+  border-bottom: 0;
+  background: transparent;
+}
+.home-hero .site-nav::before {
+  display: none;
+}
+.home-hero .site-nav-links {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+}
+.home-hero .site-nav.is-stuck .site-nav-links {
+  border-bottom-color: rgba(255, 255, 255, 0.42);
+}
+.home-hero .site-nav-links a {
+  color: #fff;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
+}
+.home-hero .site-nav-links a::after {
+  background: transparent;
+}
+.home-hero .site-nav-links a:hover::after,
+.home-hero .site-nav-links a.active::after {
+  background: #e4c58f;
+}
+@media (max-width: 760px) {
+  .home-hero-inner {
+    width: min(680px, 100%);
+    padding: 18px 18px 22px;
+  }
+}
