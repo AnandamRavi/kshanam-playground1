@@ -21,16 +21,11 @@
 </head>
 <body>
 
-<div class="hero-split" id="hero-cover">
-  <div class="hero-split-image" id="hero-split-image">
-    <p class="cover-credit" id="cover-credit" hidden></p>
-  </div>
-
-  <div class="hero-split-content">
-    <div class="hero-border hero-border-left"></div>
-    <div class="hero-border hero-border-right"></div>
-
-    <nav class="site-nav">
+<header class="home-hero" id="hero-cover">
+  <div class="home-hero-image" id="hero-split-image"><p class="cover-credit" id="cover-credit" hidden></p></div>
+  <div class="home-hero-shade"></div>
+  <div class="home-hero-content">
+    <nav class="site-nav" aria-label="Main navigation">
       <a href="guest-home.html" class="active">Home</a>
       <a href="our-story.html" id="nav-story">Our story</a>
       <a href="wedding-party.html" id="nav-party">Wedding party</a>
@@ -38,32 +33,26 @@
       <a href="faq.html" id="nav-faq">FAQs</a>
       <a href="rsvp.html" id="nav-rsvp">RSVP</a>
     </nav>
-<script src="nav.js?v=4"></script>
-
-    <div class="hero-split-inner">
+    <div class="home-hero-inner">
       <p class="hero-eyebrow" id="hero-eyebrow">You're invited</p>
       <h1 id="hero-title">Our Celebration</h1>
-      <hr class="hero-rule">
-
+      <span class="hero-ornament" aria-hidden="true">✦</span>
       <div class="countdown" id="countdown">
         <div class="countdown-unit"><span class="countdown-num" id="cd-days">–</span><span class="countdown-label">Days</span></div>
         <div class="countdown-unit"><span class="countdown-num" id="cd-hours">–</span><span class="countdown-label">Hours</span></div>
         <div class="countdown-unit"><span class="countdown-num" id="cd-mins">–</span><span class="countdown-label">Minutes</span></div>
         <div class="countdown-unit"><span class="countdown-num" id="cd-secs">–</span><span class="countdown-label">Seconds</span></div>
       </div>
-
       <div class="venue-details" id="venue-details" style="display:none;">
         <p id="venue-text"></p>
         <a href="#" id="venue-map-link" class="venue-map-link" target="_blank" rel="noopener" style="display:none;">Get directions</a>
       </div>
-
-      <div class="lookup demo-welcome" id="lookup">
-        <h2>Explore the celebration</h2>
-        <p>You're viewing a sample guest experience. Explore the events, invitations and details to see how your own wedding website could look.</p>
-      </div>
     </div>
   </div>
-</div>
+</header>
+<script src="nav.js?v=4"></script>
+
+<div class="home-welcome-shell"><div class="lookup demo-welcome" id="lookup"><p class="welcome-kicker">A celebration to remember</p><h2>Every moment, better together.</h2><p>Explore the events, invitations and details to see how your own wedding website could look.</p></div></div>
 
 <div class="wrap">
 
