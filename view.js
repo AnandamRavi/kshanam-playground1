@@ -6,66 +6,200 @@
   const sheetOptions = document.getElementById("sheet-options");
   const selectionTitle = document.getElementById("selection-title");
   const selectionText = document.getElementById("selection-text");
+  const editor = document.getElementById("editor-area");
+  const status = document.getElementById("editor-status");
+  const PREVIEW_KEY = "kshanam.playground.previewDraft.v1";
   const spreadsheetId = "1tx3NkoikAJuu4H5fxrZONJ8bVdv8RJhUdVVWfaN5T6o";
   const spreadsheetUrl = "https://docs.google.com/spreadsheets/d/" + spreadsheetId + "/edit?rm=minimal&embedded=true";
   const websitePages = [
-    { id: "home", label: "Home page", url: "guest-home.html", note: "The complete guest-facing homepage, including its own navigation and scrolling." },
-    { id: "story", label: "Our Story", url: "our-story.html", note: "The Our Story page, displayed in the workspace." },
-    { id: "events", label: "Events", url: "guest-home.html#events", note: "The Events section of the guest-facing homepage." },
-    { id: "invite", label: "Invite Builder", url: "invite-preview.html", note: "Preview the invitation generated from the demo wedding information." }
+    { id: "home", label: "Home page", url: "guest-home.html", note: "Edit the homepage's key text, cover image and celebration details." },
+    { id: "story", label: "Our Story", url: "our-story.html", note: "Edit the story sections, images and supporting text." },
+    { id: "events", label: "Events", url: "guest-home.html#events", note: "Edit the sample event details shown on the guest website." },
+    { id: "invite", label: "Invite Builder", url: "invite-preview.html", note: "Customise invitation wording and design settings, then preview the result." }
   ];
+  let template, saved = null, draft = null, currentPage = websitePages[0];
 
+  const clone = value => JSON.parse(JSON.stringify(value));
+  function rows(table) {
+    if (!Array.isArray(table) || !table.length) return [];
+    const headers = table[0].map(v => String(v || "").trim());
+    return table.slice(1).filter(row => Array.isArray(row) && row.some(v => String(v || "").trim()))
+      .map(row => Object.fromEntries(headers.map((h, n) => [h, row[n] == null ? "" : String(row[n])])));
+  }
+  function settingsObject(table) {
+    const out = {};
+    rows(table).forEach(row => { if (row.Key) out[row.Key] = row.Value || ""; });
+    return out;
+  }
+  function initialise(templateData, sessionData) {
+    template = templateData;
+    const basePage = { settings: settingsObject(templateData.settings), story: rows(templateData.story) };
+    const baseSheets = { events: rows(templateData.events) };
+    saved = {
+      pageContent: Object.assign(basePage, sessionData.pageContent || {}),
+      sheetData: Object.assign(baseSheets, sessionData.sheetData || {}),
+      inviteDesign: sessionData.inviteDesign || {}
+    };
+    draft = clone(saved);
+    persistPreview();
+  }
+  function persistPreview() {
+    const preview = { pageContent: draft.pageContent, sheetData: draft.sheetData, inviteDesign: draft.inviteDesign };
+    try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(preview)); } catch (e) {}
+  }
+  function refreshPreview() {
+    persistPreview();
+    if (!currentPage) return;
+    const hashAt = currentPage.url.indexOf("#");
+    const base = hashAt >= 0 ? currentPage.url.slice(0, hashAt) : currentPage.url;
+    const hash = hashAt >= 0 ? currentPage.url.slice(hashAt) : "";
+    iframe.src = base + (base.includes("?") ? "&" : "?") + "preview=" + Date.now() + hash;
+  }
+  function setStatus(message, isError) {
+    status.textContent = message || "";
+    status.classList.toggle("is-error", !!isError);
+  }
+  function field(label, value, onChange, multiline) {
+    const wrap = document.createElement("label");
+    wrap.className = "editor-field";
+    const title = document.createElement("span");
+    title.textContent = label;
+    const input = multiline ? document.createElement("textarea") : document.createElement("input");
+    if (multiline) input.rows = 3; else input.type = "text";
+    input.value = value == null ? "" : value;
+    input.addEventListener("input", () => { onChange(input.value); setStatus("Unsaved changes"); });
+    wrap.append(title, input);
+    return wrap;
+  }
+  function addField(container, label, value, change, multiline) {
+    container.appendChild(field(label, value, change, multiline));
+  }
+  function renderEditor() {
+    editor.innerHTML = "";
+    const form = document.createElement("div");
+    form.className = "editor-fields";
+    if (currentPage.id === "home") {
+      const keys = [
+        ["HeroEyebrow","Introductory line"],["HeroTitle","Main heading"],["CoverImage","Cover image URL"],
+        ["CoverImageCredit","Image credit"],["CountdownTarget","Countdown date and time"],["VenueDetails","Venue details"],["FooterText","Footer text"]
+      ];
+      keys.forEach(([key,label]) => addField(form,label,draft.pageContent.settings[key] || "",v => draft.pageContent.settings[key]=v));
+    } else if (currentPage.id === "story") {
+      draft.pageContent.story.forEach((item,index) => {
+        const heading = document.createElement("h4");
+        heading.className = "editor-subheading";
+        heading.textContent = "Story section " + (index + 1);
+        form.appendChild(heading);
+        ["Heading","Text","ImageURL","ImageCredit"].forEach(key => addField(form,key,item[key] || "",v => item[key]=v,key==="Text"));
+      });
+    } else if (currentPage.id === "events") {
+      draft.sheetData.events.forEach((item,index) => {
+        const heading = document.createElement("h4");
+        heading.className = "editor-subheading";
+        heading.textContent = (item.Name || "Event") + " · Event " + (index + 1);
+        form.appendChild(heading);
+        ["Name","Date","Time","Location","Attire","Description","ImageURL"].forEach(key => addField(form,key,item[key] || "",v => item[key]=v,key==="Description"));
+      });
+    } else if (currentPage.id === "invite") {
+      const keys = [
+        ["InviteIntroText","Invitation introduction"],["InviteMainEvent","Main event label"],
+        ["InviteClosing","Closing message"],["InviteVenue","Venue name"],["InviteTemplate","Template name (e.g. marigold)"],
+        ["InviteCoverBg","Cover background image URL"]
+      ];
+      keys.forEach(([key,label]) => addField(form,label,draft.inviteDesign[key] ?? draft.pageContent.settings[key] ?? "",v => draft.inviteDesign[key]=v));
+      const note = document.createElement("p");
+      note.className = "editor-hint";
+      note.textContent = "Choose the events to include using the checkboxes in the invitation preview on the left.";
+      form.appendChild(note);
+    }
+    editor.appendChild(form);
+    const actions = document.createElement("div");
+    actions.className = "editor-actions";
+    const save = document.createElement("button");
+    save.type = "button"; save.className = "editor-save"; save.textContent = "Save & apply";
+    save.addEventListener("click", saveDraft);
+    const discard = document.createElement("button");
+    discard.type = "button"; discard.className = "editor-discard"; discard.textContent = "Discard";
+    discard.addEventListener("click", discardDraft);
+    actions.append(save,discard);
+    editor.appendChild(actions);
+    if (status.textContent !== "Saved and applied to your private demo.") setStatus("");
+  }
+  async function saveDraft() {
+    const buttons = editor.querySelectorAll("button");
+    buttons.forEach(b => b.disabled = true);
+    setStatus("Saving your private demo…");
+    try {
+      await DEMO_SESSION.save("savePage", draft.pageContent);
+      await DEMO_SESSION.save("saveSheets", draft.sheetData);
+      await DEMO_SESSION.save("saveInvite", draft.inviteDesign);
+      saved = clone(draft);
+      refreshPreview();
+      setStatus("Saved and applied to your private demo.");
+    } catch (error) {
+      setStatus(error.message || "Could not verify the save. Please try again.", true);
+    } finally {
+      buttons.forEach(b => b.disabled = false);
+    }
+  }
+  function discardDraft() {
+    draft = clone(saved);
+    refreshPreview();
+    renderEditor();
+    setStatus("Changes discarded. Showing your last saved version.");
+  }
   function selectPage(page) {
+    currentPage = page;
     iframe.src = page.url;
     iframe.title = "Kshanam website preview — " + page.label;
     workspaceLabel.textContent = "Website preview · " + page.label;
     selectionTitle.textContent = page.label;
     selectionText.textContent = page.note;
-    document.querySelectorAll("#website-options .option-button").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.page === page.id));
-    });
+    document.querySelectorAll("#website-options .option-button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.page === page.id)));
+    renderEditor();
   }
-
   function showWorkbook() {
+    currentPage = null;
     iframe.src = spreadsheetUrl;
     iframe.title = "Kshanam Demo Data spreadsheet";
     workspaceLabel.textContent = "Google Sheets · Demo Data workbook";
     selectionTitle.textContent = "Demo Data workbook";
     selectionText.textContent = "The complete workbook is embedded on the left. Switch sheets using the spreadsheet's own tabs along the bottom; the workbook is view-only.";
+    editor.innerHTML = "";
+    setStatus("");
   }
-
   function setMode(mode) {
     const isWebsite = mode === "website";
     modeTabs.forEach(button => button.setAttribute("aria-selected", String(button.dataset.mode === mode)));
     websiteOptions.style.display = isWebsite ? "grid" : "none";
-    // Sheet navigation stays inside Google Sheets. Do not duplicate its tabs
-    // in this panel, where they could be confused with website controls.
     sheetOptions.style.display = "none";
     document.getElementById("control-heading").textContent = isWebsite ? "Website pages" : "Google Sheets";
     document.getElementById("control-description").textContent = isWebsite
-      ? "Choose a page to explore it in the guest-facing website."
+      ? "Choose a page, then edit its sample content below."
       : "Explore the demo workbook in the workspace. Use its own tabs to switch sheets.";
-    if (isWebsite) selectPage(websitePages[0]);
-    else showWorkbook();
+    if (isWebsite) selectPage(websitePages[0]); else showWorkbook();
   }
-
+  websitePages.forEach(page => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "option-button"; button.dataset.page = page.id;
+    button.setAttribute("aria-pressed","false"); button.textContent = page.label;
+    websiteOptions.appendChild(button);
+  });
   websiteOptions.addEventListener("click", event => {
     const button = event.target.closest("[data-page]");
-    if (!button) return;
-    const page = websitePages.find(item => item.id === button.dataset.page);
-    if (page) selectPage(page);
+    if (button) { const page = websitePages.find(item => item.id === button.dataset.page); if (page) selectPage(page); }
   });
   modeTabs.forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
 
-  websitePages.forEach(page => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "option-button";
-    button.dataset.page = page.id;
-    button.setAttribute("aria-pressed", "false");
-    button.textContent = page.label;
-    websiteOptions.appendChild(button);
-  });
-
-  selectPage(websitePages[0]);
+  (async function start() {
+    try {
+      setStatus("Loading your private demo…");
+      const [base, session] = await Promise.all([DEMO_SESSION.getTemplate(), DEMO_SESSION.getSession()]);
+      initialise(base, session);
+      selectPage(websitePages[0]);
+      setStatus("Your private demo is ready.");
+    } catch (error) {
+      setStatus("The editor could not connect: " + (error.message || "Please refresh and try again."), true);
+    }
+  })();
 })();
