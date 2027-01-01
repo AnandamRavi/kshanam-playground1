@@ -1,6 +1,10 @@
 (function () {
   const iframe = document.getElementById("site-workspace");
   const workspaceLabel = document.getElementById("workspace-label");
+  const previewToolbar = document.getElementById("preview-toolbar");
+  const previewModeButtons = Array.from(document.querySelectorAll("[data-preview-mode]"));
+  const guestPicker = document.getElementById("guest-preview-picker");
+  const guestSelect = document.getElementById("sample-guest-select");
   const modeTabs = Array.from(document.querySelectorAll(".mode-tab"));
   const websiteOptions = document.getElementById("website-options");
   const sheetOptions = document.getElementById("sheet-options");
@@ -18,6 +22,8 @@
     { id: "invite", label: "Invite Builder", url: "invite-builder.html", note: "Choose an invitation style and personalise the key text elements." }
   ];
   let template, saved = null, draft = null, currentPage = websitePages[0];
+  let previewMode = "public";
+  let sampleGuests = [];
 
   const clone = value => JSON.parse(JSON.stringify(value));
   function rows(table) {
@@ -42,6 +48,51 @@
     };
     draft = clone(saved);
     persistPreview();
+  }
+  function populateSampleGuests() {
+    if (!guestSelect) return;
+    guestSelect.innerHTML = '<option value="">Choose a sample guest</option>';
+    sampleGuests.filter(guest => guest.Code && guest.Name).forEach(guest => {
+      const option = document.createElement("option");
+      option.value = guest.Code;
+      option.textContent = guest.Name;
+      guestSelect.appendChild(option);
+    });
+    guestSelect.disabled = sampleGuests.filter(guest => guest.Code && guest.Name).length === 0;
+  }
+  function setPreviewMode(mode) {
+    previewMode = mode;
+    previewModeButtons.forEach(button => {
+      const active = button.dataset.previewMode === mode;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    if (guestPicker) guestPicker.hidden = mode !== "guest";
+    if (mode === "public") {
+      if (guestSelect) guestSelect.value = "";
+      if (currentPage && currentPage.id !== "home") selectPage(websitePages[0]);
+      else loadPreviewUrl("guest-home.html");
+    } else {
+      selectPage(websitePages[0]);
+      if (guestSelect && guestSelect.value) loadPreviewUrl("guest-home.html?g=" + encodeURIComponent(guestSelect.value));
+    }
+  }
+  function loadPreviewUrl(url) {
+    const separator = url.includes("?") ? "&" : "?";
+    iframe.src = url + separator + "preview=" + Date.now();
+    iframe.title = previewMode === "guest" ? "Kshanam guest-specific test view" : "Kshanam public website preview";
+    workspaceLabel.textContent = previewMode === "guest" ? "Website preview · Guest test view" : "Website preview · Public view";
+  }
+  if (previewModeButtons.length) {
+    previewModeButtons.forEach(button => button.addEventListener("click", () => setPreviewMode(button.dataset.previewMode)));
+  }
+  if (guestSelect) {
+    guestSelect.addEventListener("change", () => {
+      if (guestSelect.value) {
+        if (previewMode !== "guest") setPreviewMode("guest");
+        loadPreviewUrl("guest-home.html?g=" + encodeURIComponent(guestSelect.value));
+      }
+    });
   }
   function persistPreview() {
     const preview = { pageContent: draft.pageContent, sheetData: draft.sheetData, inviteDesign: draft.inviteDesign };
@@ -242,6 +293,7 @@
   }
   function setMode(mode) {
     const isWebsite = mode === "website";
+    if (previewToolbar) previewToolbar.style.display = isWebsite ? "flex" : "none";
     modeTabs.forEach(button => button.setAttribute("aria-selected", String(button.dataset.mode === mode)));
     websiteOptions.style.display = isWebsite ? "grid" : "none";
     sheetOptions.style.display = "none";
@@ -249,7 +301,7 @@
     document.getElementById("control-description").textContent = isWebsite
       ? "Choose a page, then edit its sample content below."
       : "Explore the demo workbook in the workspace. Use its own tabs to switch sheets.";
-    if (isWebsite) selectPage(websitePages[0]); else showWorkbook();
+    if (isWebsite) { setPreviewMode("public"); selectPage(websitePages[0]); } else showWorkbook();
   }
   websitePages.forEach(page => {
     const button = document.createElement("button");
