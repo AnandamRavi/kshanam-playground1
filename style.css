@@ -1698,3 +1698,17 @@ textarea:focus {
 .home-hero .site-nav.is-grid .site-nav-links a.active {
   background: transparent !important;
 }
+
+/* Let the homepage cover grow with its text panel. The panel already
+   sizes to its contents; removing the fixed hero height prevents
+   larger headings or longer copy from being clipped at the bottom. */
+.home-hero {
+  height: auto;
+  max-height: none;
+}
+@media (max-width: 760px) {
+  .home-hero {
+    height: auto;
+    max-height: none;
+  }
+}
