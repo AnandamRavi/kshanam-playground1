@@ -308,7 +308,7 @@
   document.getElementById("copy").addEventListener("click", async e => {
     const out = document.getElementById("out"); out.select();
     try { await navigator.clipboard.writeText(out.value); } catch (err) { document.execCommand("copy"); }
-    e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy for Settings tab"; }, 1600);
+    e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy changes"; }, 1600);
   });
   document.getElementById("dl").addEventListener("click", () => {
     const q = s => '"' + String(s).replace(/"/g, '""') + '"';
