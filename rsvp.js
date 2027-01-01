@@ -126,9 +126,9 @@ function applyRsvpQuestionText() {
 
 async function populateGroupDropdown() {
   const select = document.getElementById("group-select");
-  if (!CONFIG.GROUPS_CSV_URL || CONFIG.GROUPS_CSV_URL.startsWith("PASTE_")) return;
+  if (!select) return;
   try {
-    GROUPS_DATA = await fetchCsv(CONFIG.GROUPS_CSV_URL);
+    GROUPS_DATA = await fetchDemoTab("groups");
     const options = GROUPS_DATA
       .filter((g) => g.GroupName)
       .map((g) => `<option value="${g.GroupName}" data-has-code="${window.groupHasCode(g)}">${g.GroupName}</option>`)
@@ -231,7 +231,7 @@ async function identifyComplete() {
   let invitations = [];
   try {
     if (CONFIG.INVITATIONS_CSV_URL && !CONFIG.INVITATIONS_CSV_URL.startsWith("PASTE_")) {
-      invitations = await fetchCsv(CONFIG.INVITATIONS_CSV_URL);
+      invitations = await fetchDemoTab("invitations");
     }
   } catch (err) { console.error(err); }
   const comboKey = normalizeEventCombo(CURRENT_EVENTS.map((e) => e.ID).join(";"));
@@ -251,8 +251,8 @@ async function showGuest(code) {
 
   let guests;
   try {
-    guests = await fetchCsv(CONFIG.GUESTS_CSV_URL);
-    ALL_EVENTS = await fetchCsv(CONFIG.EVENTS_CSV_URL);
+    guests = await fetchDemoTab("guests");
+    ALL_EVENTS = await fetchDemoTab("events");
   } catch (err) {
     errorEl.textContent = "We're having trouble loading things right now — please try again shortly.";
     errorEl.style.display = "block";
@@ -429,11 +429,9 @@ function init() {
 
 // Shows the RSVP form for a visitor who has joined the public playground.
 async function loadGroupGuestEvents(groupName) {
-  ALL_EVENTS = await fetchCsv(CONFIG.EVENTS_CSV_URL);
+  ALL_EVENTS = await fetchDemoTab("events");
   if (!GROUPS_DATA.length) {
-    GROUPS_DATA = CONFIG.GROUPS_CSV_URL && !CONFIG.GROUPS_CSV_URL.startsWith("PASTE_")
-      ? await fetchCsv(CONFIG.GROUPS_CSV_URL)
-      : [];
+    GROUPS_DATA = await fetchDemoTab("groups");
   }
   const group = GROUPS_DATA.find((g) => normalize(g.GroupName) === normalize(groupName));
   const invitedIds = splitEventIds(group ? group.Events : "").map(normalize);
