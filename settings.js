@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       const cta = document.getElementById("rsvp-cta");
       if (cta) cta.style.display = "none";
     }
-    if (currentPage === p.file) window.location.replace("index.html");
+    if (currentPage === p.file) window.location.replace("guest-home.html");
   });
 
   // Browser tab title: the home page shows just the site name; every other
