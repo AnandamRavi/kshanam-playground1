@@ -417,7 +417,7 @@ function applyRsvpQuestionText(q) {
   setText("last-name-label", "LastNameLabel", "Last name");
 }
 
-async function init() {
+async async function init() {
   const settings = await loadSettings();
   applyCoverImage(settings);
   startCountdown(settings);
