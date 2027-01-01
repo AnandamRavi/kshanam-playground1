@@ -51,7 +51,7 @@
 <body>
 <header>
   <h1>Invitation builder</h1>
-  <p>Try fonts, sizes, colours, images and invitation templates. Your changes are saved privately to your own playground session; they never change the original wedding site or its spreadsheet.</p>
+  <p>Choose an invitation style, then personalise the font, size and colour of the key text. Your changes are saved only to this private demo.</p>
 </header>
 
 <main class="b-grid">
@@ -107,61 +107,51 @@
   const loadTpl = async id => { tplS = renderGeneratedInvite.templateSettings(await renderGeneratedInvite.loadTemplate(id)); };
   await loadTpl(sheet.InviteTemplate);
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  // Fonts offered in the dropdowns (all free from fonts.google.com). "Type another Google Font…" covers anything else.
+  // Keep the original invitation artwork and layout choices, with focused text controls.
   const FONT_GROUPS = [
-    ["Elegant serif", ["Cormorant Garamond", "Cormorant", "EB Garamond", "Playfair Display", "DM Serif Display", "DM Serif Text", "Libre Baskerville", "Libre Caslon Text", "Lora", "Cardo", "Crimson Text", "Spectral", "Prata", "Bodoni Moda", "Gilda Display", "Rufina", "Marcellus", "Forum", "Bellefair", "Cinzel", "Italiana", "Yeseva One", "Abril Fatface", "Old Standard TT"]],
-    ["Script & calligraphy", ["Great Vibes", "Allura", "Pinyon Script", "Alex Brush", "Sacramento", "Parisienne", "Tangerine", "Dancing Script", "Playball", "Italianno", "Petit Formal Script", "Rouge Script", "Imperial Script", "Birthstone", "Ballet", "WindSong", "Style Script", "Corinthia", "Qwigley", "Euphoria Script", "Herr Von Muellerhoff", "Mrs Saint Delafield", "Monsieur La Doulaise", "Satisfy", "Cookie"]],
-    ["Clean sans-serif", ["Montserrat", "Lato", "Josefin Sans", "Raleway", "Poppins", "Karla", "Jost", "Work Sans", "Nunito Sans", "Tenor Sans", "Quicksand", "Mulish", "DM Sans", "Open Sans"]],
-    ["Display & decorative", ["Cinzel Decorative", "Poiret One", "Limelight", "Federo", "Cormorant SC", "Cormorant Upright", "Playfair Display SC", "Marcellus SC", "Gloock", "Tillana", "Yatra One"]]
+    ["Elegant serif", ["Cormorant Garamond", "EB Garamond", "Playfair Display", "DM Serif Display", "Libre Baskerville", "Lora", "Cardo", "Crimson Text", "Spectral", "Prata", "Bodoni Moda", "Marcellus", "Forum", "Cinzel"]],
+    ["Script & calligraphy", ["Great Vibes", "Allura", "Pinyon Script", "Alex Brush", "Sacramento", "Parisienne", "Tangerine", "Dancing Script", "Playball", "Italianno", "Satisfy"]],
+    ["Clean sans-serif", ["Montserrat", "Lato", "Raleway", "Poppins", "Jost", "Work Sans", "Nunito Sans", "DM Sans", "Open Sans"]]
   ];
-  const KNOWN_FONTS = new Set(["display", "body"]); FONT_GROUPS.forEach(g => g[1].forEach(f => KNOWN_FONTS.add(f)));
-  // so each name can be shown in its own typeface: load just the letters of the names (tiny), in small batches
+  const KNOWN_FONTS = new Set(["display", "body"]);
+  FONT_GROUPS.forEach(g => g[1].forEach(f => KNOWN_FONTS.add(f)));
   (function () {
     const all = []; FONT_GROUPS.forEach(g => g[1].forEach(f => all.push(f)));
-    const text = encodeURIComponent("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ");
+    const letters = encodeURIComponent("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ");
     for (let i = 0; i < all.length; i += 12) {
       const l = document.createElement("link"); l.rel = "stylesheet";
-      l.href = "https://fonts.googleapis.com/css?family=" + all.slice(i, i + 12).map(n => n.replace(/ /g, "+")).join("|") + "&text=" + text + "&display=swap";
+      l.href = "https://fonts.googleapis.com/css?family=" + all.slice(i, i + 12).map(n => n.replace(/ /g, "+")).join("|") + "&text=" + letters + "&display=swap";
       document.head.appendChild(l);
     }
   })();
   const fontStyle = v => (v && v !== "display" && v !== "body") ? ' style="font-family:\'' + esc(v) + '\'"' : "";
   function fontOptions(cur) {
-    let h = '<optgroup label="Site fonts"><option value="display"' + (cur === "display" ? " selected" : "") + '>Heading font</option><option value="body"' + (cur === "body" ? " selected" : "") + '>Body font</option></optgroup>';
+    let h = '<optgroup label="Template fonts"><option value="display"' + (cur === "display" ? " selected" : "") + '>Template heading font</option><option value="body"' + (cur === "body" ? " selected" : "") + '>Template body font</option></optgroup>';
     if (!KNOWN_FONTS.has(cur)) h += '<optgroup label="Current"><option value="' + esc(cur) + '" selected' + fontStyle(cur) + '>' + esc(cur) + '</option></optgroup>';
     FONT_GROUPS.forEach(g => { h += '<optgroup label="' + g[0] + '">' + g[1].map(f => '<option value="' + f + '"' + fontStyle(f) + (f === cur ? " selected" : "") + '>' + f + '</option>').join("") + '</optgroup>'; });
-    return h + '<optgroup label="Other"><option value="__other">Type another Google Font…</option></optgroup>';
+    return h;
   }
-
-  // Only the text people actually style: names, event names, venue. Everything else keeps the template's look.
-  const NAMES = { CoverNames: "Names on the cover", FamilyCouple: "Couple's full names (family page)", FamilyParents: "Parents' names",
-    EventTitle: "Event names", CoverVenue: "Venue on the cover", FamilyWhere: "Venue line (family page)", SoloWhere: "Venue line (single-event page)", VenueName: "Venue (venue page)" };
-  const GROUPS = [["Names", ["CoverNames", "FamilyCouple", "FamilyParents"]], ["Event names", ["EventTitle"]], ["Venue", ["CoverVenue", "FamilyWhere", "SoloWhere", "VenueName"]]];
-
-  // ---- every control: key, label, type, default, group ----
+  const NAMES = {
+    CoverNames: "Names on the cover",
+    FamilyCouple: "Couple's names",
+    FamilyParents: "Parents' names",
+    EventTitle: "Event names",
+    CoverVenue: "Venue on the cover",
+    FamilyWhere: "Venue on the family page",
+    SoloWhere: "Venue on a single-event page",
+    VenueName: "Venue page name"
+  };
+  const GROUPS = [["Main names", ["CoverNames", "FamilyCouple", "FamilyParents"]],
+    ["Event names", ["EventTitle"]],
+    ["Venue text", ["CoverVenue", "FamilyWhere", "SoloWhere", "VenueName"]]];
   const items = [];
   const add = (key, label, type, def, group, extra) => items.push(Object.assign({ key, label, type, def: String(def), group }, extra || {}));
-  add("InviteTemplate", "Template set", "text", "marigold", "Template");
-  add("InviteFontDisplay", "Heading font", "font", TEXT.InviteFontDisplay, "Fonts & size");
-  add("InviteFontBody", "Body font", "font", TEXT.InviteFontBody, "Fonts & size");
-  add("InviteSizeScale", "Overall text size (1 = as designed)", "number", 1, "Fonts & size", { step: .05 });
-  [["InviteCoverBg", "Cover background image"], ["InviteSceneImage", "Illustration page image"], ["InviteBackBg", "Back cover image"]]
-    .forEach(a => add(a[0], a[1], "text", "", "Images"));
-  add("InviteCardBg", "Card background", "color", "#ffe4c6", "Card colours");
-  add("InviteCardBorder", "Card border", "color", "#b2705f", "Card colours");
-  add("InviteRuleColor", "Divider line between events", "color", "#d9a98f", "Card colours");
-  add("InviteShowScene", "Show illustration page", "select", "Yes", "Pages", { options: ["Yes", "No"] });
-  add("InviteShowBackCover", "Show back cover", "select", "Yes", "Pages", { options: ["Yes", "No"] });
-  add("InviteSoloCombine", "One event: combine family + event on one page", "select", "Yes", "Pages", { options: ["Yes", "No"] });
-  add("InviteVenueBlock", "Venue block", "select", "auto", "Pages", { options: ["auto", "yes", "no"] });
-  add("InviteParentOrder", "Parents listed", "select", "father", "Pages", { options: ["father", "sheet"] });
-  add("InviteMode", "Invitation source", "select", "generated", "Pages", { options: ["generated", "auto", "pdf"] });
+  add("InviteTemplate", "Invitation style", "text", "marigold", "Template");
   GROUPS.forEach(g => g[1].forEach(k => {
     const d = DEF[k];
     add("Invite" + k + "_Font", "Font", "font", d.f, g[0], { el: k });
     add("Invite" + k + "_Size", "Size", "number", d.s, g[0], { el: k, step: .5 });
     add("Invite" + k + "_Color", "Colour", "color", d.c, g[0], { el: k });
-    add("Invite" + k + "_Style", "Italic", "italic", d.i ? "italic" : "normal", g[0], { el: k });
   }));
 
   const baseline = it => String(sheet[it.key] !== undefined && sheet[it.key] !== "" ? sheet[it.key]
@@ -185,7 +175,7 @@
 
   function ctl(it) {
     const k = it.key, v = vals[k], a = ' data-key="' + k + '"';
-    if (it.type === "color") return '<span class="b-col"><input type="color"' + a + ' value="' + hex(v) + '"><input type="text" class="b-hex"' + a + ' value="' + esc(v) + '"></span>';
+    if (it.type === "color") return '<span class="b-col"><input type="color"' + a + ' value="' + hex(v) + '"></span>';
     if (it.type === "number") return '<input type="number" class="b-num"' + a + ' step="' + (it.step || 1) + '" value="' + esc(v) + '">';
     if (it.type === "font") return '<select class="b-font"' + a + fontStyle(v) + '>' + fontOptions(v) + '</select>';
     if (it.type === "italic") return '<input type="checkbox"' + a + (v === "italic" ? " checked" : "") + '>';
@@ -196,22 +186,19 @@
     return '<input type="text" class="b-txt"' + a + ' value="' + esc(v) + '">';
   }
   function buildPanel() {
-    const order = ["Template", "Fonts & size", "Images", "Card colours", "Pages"].concat(GROUPS.map(g => g[0]));
-    let h = '<div class="b-chips"><span class="b-hint" style="margin:6px 0 0">Starting points:</span>' +
-      '<button type="button" data-preset="Classic">Classic serif</button><button type="button" data-preset="Elegant">Elegant caps</button>' +
-      '<button type="button" data-preset="Modern">Modern</button></div>' +
-      '<p class="b-hint">Presets change fonts and overall size only. The cover, illustration and back cover artwork stay as they are until you add your own images.</p>';
+    const order = ["Template"].concat(GROUPS.map(g => g[0]));
+    let h = '<p class="b-hint">Choose a complete invitation design first. Then open a text section below to adjust the key elements.</p>';
     order.forEach(g => {
       const list = items.filter(i => i.group === g);
       if (!list.length) return;
       let inner = "";
       if (g === "Template") {
         const cur = (vals.InviteTemplate || "marigold").toLowerCase();
-        inner = '<p class="b-hint">A template set is a complete look: artwork, fonts and colours that were designed together. Pick one, then fine-tune below.</p>' +
+        inner = '<p class="b-hint">Each style has its own artwork, layout and visual character.</p>' +
           (tplMissing.length ? '<p class="b-hint" style="color:#a3412a">Not found on your site yet: ' + tplMissing.map(esc).join(", ") + '. Check that its folder is uploaded at templates/' + esc(tplMissing[0]) + '/ (with template.json inside) in your GitHub repo.</p>' : "") +
           '<div class="b-tpls">' +
           tplList.map(t => '<button type="button" class="b-tpl' + (t.id === cur ? " on" : "") + '" data-tpl="' + esc(t.id) + '" title="' + esc(t.desc) + '"><img src="templates/' + esc(t.id) + '/thumb.jpg" alt=""><span>' + esc(t.name) + (t.artist ? '<br><small>' + esc(t.artist) + '</small>' : "") + '</span></button>').join("") + "</div>";
-      } else if (g === "Images") inner += '<p class="b-hint">These show the files of the chosen template set. Paste a share link ("Anyone with the link" for Google Drive) to replace one. Best size 1180 x 1152 px with no text on it.</p>';
+      }
       if (g === "Template") { /* gallery only */ }
       else if (list[0].el) {
         const els = [...new Set(list.map(i => i.el))];
@@ -227,8 +214,11 @@
   buildPanel();
 
   // ---- events to preview ----
-  const evText = await (await fetch(CONFIG.EVENTS_CSV_URL, { cache: "no-store" })).text();
-  const events = Papa.parse(evText, { header: true, skipEmptyLines: true }).data.filter(e => e.ID);
+  const eventGrid = demoTemplate.events || [];
+  const eventHeaders = (eventGrid[0] || []).map(v => String(v || "").trim());
+  const events = eventGrid.slice(1).filter(row => Array.isArray(row) && row.some(v => String(v || "").trim()))
+    .map(row => Object.fromEntries(eventHeaders.map((key, i) => [key, row[i] == null ? "" : String(row[i])])))
+    .filter(event => event.ID);
   const picks = document.getElementById("picks");
   picks.innerHTML = events.map(e => '<label><input type="checkbox" value="' + esc(e.ID) + '" checked> ' + esc(e.Name || e.ID) + '</label>').join("");
 
@@ -241,7 +231,7 @@
     const eff = Object.assign({}, sheet);
     changed().forEach(it => { eff[it.key] = vals[it.key]; });
     const old = document.querySelector(".iv-deck"), left = old ? old.scrollLeft : 0;
-    await renderGeneratedInvite({ container: document.getElementById("invitation-embed"), events: chosen, settings: eff });
+    await renderGeneratedInvite({ container: document.getElementById("invitation-embed"), events: chosen, settings: eff, party: [] });
     const nd = document.querySelector(".iv-deck");
     if (nd && left) nd.scrollLeft = left;
   }
@@ -275,15 +265,6 @@
     setVal(k, el.type === "checkbox" ? (el.checked ? "italic" : "normal") : el.value);
     refresh();
   });
-  document.getElementById("panel").addEventListener("change", e => {
-    const el = e.target;
-    if (!(el.tagName === "SELECT" && el.classList.contains("b-font") && el.value === "__other")) return;
-    const k = el.dataset.key;
-    const nm = (prompt("Type the exact name of a font from fonts.google.com (for example: Playfair Display):") || "").replace(/[^\w \-]/g, "").trim();
-    if (!nm) { setVal(k, vals[k]); return; }     // cancelled: put the previous font back
-    setVal(k, nm);
-    refresh();
-  });
   picks.addEventListener("change", refresh);
 
   async function chooseTemplate(id) {
@@ -296,13 +277,6 @@
   document.getElementById("panel").addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-tpl]");
     if (b) chooseTemplate(b.dataset.tpl);
-  });
-  const PRESETS = { Classic: ["Playfair Display", "EB Garamond", 0.95], Elegant: ["Cinzel", "Cormorant Garamond", 0.9], Modern: ["Montserrat", "Lato", 0.85] };
-  document.getElementById("panel").addEventListener("click", e => {
-    const p = e.target.dataset && e.target.dataset.preset;
-    if (!p) return;
-    setVal("InviteFontDisplay", PRESETS[p][0]); setVal("InviteFontBody", PRESETS[p][1]); setVal("InviteSizeScale", PRESETS[p][2]);
-    refresh();
   });
   document.getElementById("reset").addEventListener("click", () => { items.forEach(it => setVal(it.key, baseline(it))); refresh(); });
   document.getElementById("copy").addEventListener("click", async e => {
@@ -319,14 +293,13 @@
   document.getElementById("save").addEventListener("click", async e => {
     const btn = e.currentTarget, msg = document.getElementById("saveMsg");
     const ch = changed();
-    if (!ch.length) { msg.textContent = "No changes to save yet."; return; }
     btn.disabled = true; btn.textContent = "Saving…"; msg.textContent = "";
-    const content = { template: vals.InviteTemplate, vals: {} };
-    ch.forEach(it => { content.vals[it.key] = vals[it.key]; });
+    const content = { template: vals.InviteTemplate, vals: {}, picks: [...picks.querySelectorAll("input:checked")].map(i => i.value) };
+    items.forEach(it => { if (it.key !== "InviteTemplate" && String(vals[it.key]) !== baseline(it)) content.vals[it.key] = vals[it.key]; });
     try {
       await DEMO_SESSION.save("saveInvite", content);
-      store.write({ template: vals.InviteTemplate, vals: content.vals, picks: [...picks.querySelectorAll("input:checked")].map(i => i.value) });
-      msg.textContent = "Your changes have been sent to your private demo session. Refresh this page to check that they load again.";
+      store.write(content);
+      msg.textContent = "Your changes have been sent to your private demo session. Your choices will be restored next time you open the builder.";
     } catch (err) {
       msg.textContent = "Could not save your demo changes: " + (err.message || "please try again.");
     } finally { btn.disabled = false; btn.textContent = "Save my demo"; }
