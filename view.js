@@ -39,6 +39,8 @@
   }
   function initialise(templateData, sessionData) {
     template = templateData;
+    sampleGuests = rows(templateData.guests);
+    populateSampleGuests();
     const basePage = { settings: settingsObject(templateData.settings), story: rows(templateData.story) };
     const baseSheets = { events: rows(templateData.events) };
     saved = {
