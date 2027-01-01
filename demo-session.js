@@ -1,12 +1,11 @@
-/* Kshanam Playground private demo sessions.
-   This file is used by the playground only. It never calls the original wedding endpoint. */
+/* Private playground sessions. All writes go only to the demo Apps Script backend. */
 window.DEMO_SESSION = (function () {
   const SESSION_KEY = "kshanam.playground.demoSession.v1";
   function jsonp(action, params) {
     return new Promise((resolve, reject) => {
       const callback = "__kshanamDemo_" + Date.now() + "_" + Math.random().toString(36).slice(2);
       const script = document.createElement("script");
-      const query = new URLSearchParams(Object.assign({ action, callback }, params || {}));
+      const query = new URLSearchParams(Object.assign({ action, callback, _: Date.now() }, params || {}));
       const timer = setTimeout(() => finish(new Error("The demo service did not respond. Please try again.")), 15000);
       function finish(error, data) {
         clearTimeout(timer);
@@ -48,6 +47,15 @@ window.DEMO_SESSION = (function () {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action, sessionId: id, content: content || {} })
     });
+    // The POST response is opaque cross-origin. Confirm persistence by reading
+    // the session back rather than treating request dispatch as a successful save.
+    for (let attempt = 0; attempt < 6; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, attempt ? 1200 : 500));
+      const saved = await getSession();
+      const key = action === "savePage" ? "pageContent" : action === "saveInvite" ? "inviteDesign" : "sheetData";
+      if (JSON.stringify(saved[key] || {}) === JSON.stringify(content || {})) return saved;
+    }
+    throw new Error("The save could not be verified. Please try again.");
   }
   return { getTemplate, getSession, save };
 })();
