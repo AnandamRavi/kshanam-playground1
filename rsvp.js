@@ -230,9 +230,7 @@ async function identifyComplete() {
 
   let invitations = [];
   try {
-    if (CONFIG.INVITATIONS_CSV_URL && !CONFIG.INVITATIONS_CSV_URL.startsWith("PASTE_")) {
-      invitations = await fetchDemoTab("invitations");
-    }
+    invitations = await fetchDemoTab("invitations");
   } catch (err) { console.error(err); }
   const comboKey = normalizeEventCombo(CURRENT_EVENTS.map((e) => e.ID).join(";"));
   const match = invitations.find((inv) => normalizeEventCombo(inv.Events) === comboKey);
