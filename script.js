@@ -425,18 +425,23 @@ async async function init() {
 
   loadRsvpQuestions().then(applyRsvpQuestionText);
 
-  // The public playground opens directly into a sample guest experience.
-  // A supplied guest code can still be used for testing; otherwise use the
-  // first fictional demo guest so visitors are not asked to register.
+  // Public playground visitors are exploring the site, not accessing a
+  // personal invitation. With no guest code, show every demo event and its
+  // associated description/game. Explicit guest codes still use normal
+  // invitation-based filtering for testing.
   const codeFromUrl = getParam("g");
   if (codeFromUrl) {
     await showGuest(codeFromUrl);
   } else {
     try {
-      const guests = await fetchDemoTab("guests");
-      if (guests.length && guests[0].Code) await showGuest(guests[0].Code);
+      const events = await fetchDemoTab("events");
+      events.sort((a, b) => new Date(a.Date) - new Date(b.Date));
+      renderEvents(events);
+      const rsvpCta = document.getElementById("rsvp-cta");
+      if (rsvpCta) rsvpCta.style.display = "none";
     } catch (err) {
-      console.error("Could not load the sample guest experience:", err);
+      console.error("Could not load the public demo events:", err);
+      document.getElementById("empty-state").style.display = "block";
     }
   }
 }
