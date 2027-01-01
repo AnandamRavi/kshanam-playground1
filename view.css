@@ -108,3 +108,14 @@ body { margin: 0; color: var(--view-ink); background: var(--view-paper); font: 1
 #editor-area {
   scroll-margin: 18px;
 }
+
+.editor-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--view-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--view-ink);
+  font: 13px/1.45 "Work Sans", sans-serif;
+}
