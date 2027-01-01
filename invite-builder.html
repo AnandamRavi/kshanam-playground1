@@ -78,7 +78,7 @@
 
 <script src="config.js"></script>
 <script src="demo-session.js?v=1"></script>
-<script src="invite.js?v=10"></script>
+<script src="invite.js?v=11"></script>
 <script>
 (async function () {
   const D = renderGeneratedInvite.defaults, DEF = D.DEF, TEXT = D.TEXT;
@@ -173,6 +173,9 @@
   if (remoteSaved.vals) saved.vals = remoteSaved.vals;
   if (saved.template && saved.template !== vals.InviteTemplate) { vals.InviteTemplate = saved.template; await loadTpl(saved.template); items.forEach(it => { if (it.key !== "InviteTemplate") vals[it.key] = baseline(it); }); }
   items.forEach(it => { if (it.key !== "InviteTemplate" && saved.vals && saved.vals[it.key] !== undefined) vals[it.key] = String(saved.vals[it.key]); });
+  // Migrate the previous default cover-name size. Older demo-sheet or saved
+  // browser/session values can otherwise override the updated 58.5px default.
+  if (String(vals.InviteCoverNames_Size) === "88.5") vals.InviteCoverNames_Size = String(DEF.CoverNames.s);
   const byKey = {}; items.forEach(it => { byKey[it.key] = it; });
   const hex = v => /^#[0-9a-f]{6}$/i.test(v) ? v : "#000000";
 
