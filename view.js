@@ -34,7 +34,7 @@
     iframe.title = "Kshanam Demo Data spreadsheet — " + tab + " tab";
     workspaceLabel.textContent = "Google Sheets · " + tab;
     selectionTitle.textContent = tab;
-    selectionText.textContent = "Viewing the " + tab + " tab in the shared Kshanam Demo Data spreadsheet. The spreadsheet is embedded in view-only mode.";
+    selectionText.textContent = "The complete Kshanam Demo Data workbook is embedded in view-only mode. Use its native tabs along the bottom to switch sheets.";
     document.querySelectorAll("#sheet-options .option-button").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.sheet === tab));
     });
@@ -48,7 +48,7 @@
     document.getElementById("control-heading").textContent = isWebsite ? "Website pages" : "Google Sheets tabs";
     document.getElementById("control-description").textContent = isWebsite
       ? "Choose a page to explore it in the guest-facing website."
-      : "Choose a tab to view it in the actual demo spreadsheet.";
+      : "The complete workbook is shown on the left. Use the native sheet tabs inside it to switch tabs.";
     if (isWebsite) selectPage(websitePages[0]);
     else showSheetTab(sheetTabs[0]);
   }
