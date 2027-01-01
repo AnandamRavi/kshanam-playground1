@@ -57,44 +57,10 @@
         <a href="#" id="venue-map-link" class="venue-map-link" target="_blank" rel="noopener" style="display:none;">Get directions</a>
       </div>
 
-      <div class="lookup" id="lookup">
-        <h2 id="lookup-heading">Explore the invitation</h2>
-        <p id="lookup-subtext">Enter a few details to explore this interactive wedding website demo. No access code or approval is needed.</p>
-
-        <form id="group-form" class="rsvp-subform">
-          <div class="rsvp-field">
-            <label for="group-select" id="group-name-label">Which group are you part of?</label>
-            <select id="group-select" required>
-              <option value="" disabled selected>Choose a group</option>
-            </select>
-          </div>
-          <div class="rsvp-field">
-            <label for="first-name-input" id="first-name-label">First name</label>
-            <input type="text" id="first-name-input" name="first-name-input" autocomplete="given-name" required>
-          </div>
-          <div class="rsvp-field">
-            <label for="last-name-input" id="last-name-label">Last name</label>
-            <input type="text" id="last-name-input" name="last-name-input" autocomplete="family-name" required>
-          </div>
-          <div class="rsvp-field">
-            <label for="reg-email">Email address</label>
-            <input type="text" id="reg-email" name="reg-email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-            <p class="field-hint">This is a demo; your details are recorded only in the Playground Activity log.</p>
-          </div>
-          <div class="rsvp-field">
-            <label for="reg-contact-value">WhatsApp number <span class="field-optional">(optional)</span></label>
-            <div class="reg-phone-row">
-              <select id="reg-country" aria-label="Country code"></select>
-              <input type="text" id="reg-contact-value" name="reg-contact-value" inputmode="tel" autocomplete="tel-national" placeholder="Phone number">
-            </div>
-          </div>
-          <button type="submit" class="btn">Continue</button>
-        </form>
-
-        <p class="lookup-error" id="lookup-error"></p>
+      <div class="lookup demo-welcome" id="lookup">
+        <h2>Explore the celebration</h2>
+        <p>You're viewing a sample guest experience. Explore the events, invitations and details to see how your own wedding website could look.</p>
       </div>
-
-      <!-- No approval step in the public playground. -->
     </div>
   </div>
 </div>
@@ -122,7 +88,6 @@
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="settings.js?v=3"></script>
-<script src="register.js"></script>
 <script src="invite.js?v=6"></script>
 <script src="script.js?v=4"></script>
 </body>
