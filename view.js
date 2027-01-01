@@ -11,7 +11,7 @@
     { id: "home", label: "Home page", url: "guest-home.html", note: "The complete guest-facing homepage, including its own navigation and scrolling." },
     { id: "story", label: "Our Story", url: "our-story.html", note: "The Our Story page, displayed in the workspace." },
     { id: "events", label: "Events", url: "guest-home.html#events", note: "The Events section of the guest-facing homepage." },
-    { id: "invite", label: "Invite Builder", url: "invite-preview.html", note: "The invitation preview. The builder controls will be brought into this panel in the next implementation step." }
+    { id: "invite", label: "Invite Builder", url: "invite-preview.html", note: "The invitation preview uses the demo events and settings. The invitation editing controls will be brought into this panel next." }
   ];
   const sheetTabs = ["Settings", "Story", "Events", "Groups", "Guests", "Invitations"];
   function selectPage(page) {
