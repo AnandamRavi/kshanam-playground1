@@ -28,8 +28,9 @@
   }
 
   function showSheetTab(tab) {
-    const range = encodeURIComponent("'" + tab.replace(/'/g, "''") + "'!A1");
-    iframe.src = spreadsheetUrl + "&range=" + range;
+    // Google Sheets requires a numeric gid, not a tab name in the range parameter.
+    // Embed the whole workbook so its native sheet tabs remain available.
+    iframe.src = spreadsheetUrl;
     iframe.title = "Kshanam Demo Data spreadsheet — " + tab + " tab";
     workspaceLabel.textContent = "Google Sheets · " + tab;
     selectionTitle.textContent = tab;
