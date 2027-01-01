@@ -76,6 +76,13 @@
   }
   function renderEditor() {
     editor.innerHTML = "";
+    const heading = document.createElement("h4");
+    heading.className = "editor-section-title";
+    heading.textContent = "Edit " + currentPage.label;
+    const intro = document.createElement("p");
+    intro.className = "editor-section-intro";
+    intro.textContent = "Make your changes here, then choose Save & apply to update the preview.";
+    editor.append(heading, intro);
     const form = document.createElement("div");
     form.className = "editor-fields";
     if (currentPage.id === "home") {
@@ -148,7 +155,7 @@
     renderEditor();
     setStatus("Changes discarded. Showing your last saved version.");
   }
-  function selectPage(page) {
+  function selectPage(page, revealEditor = false) {
     currentPage = page;
     iframe.src = page.url;
     iframe.title = "Kshanam website preview — " + page.label;
@@ -157,6 +164,9 @@
     selectionText.textContent = page.note;
     document.querySelectorAll("#website-options .option-button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.page === page.id)));
     renderEditor();
+    if (revealEditor) {
+      window.requestAnimationFrame(() => editor.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    }
   }
   function showWorkbook() {
     currentPage = null;
@@ -187,7 +197,7 @@
   });
   websiteOptions.addEventListener("click", event => {
     const button = event.target.closest("[data-page]");
-    if (button) { const page = websitePages.find(item => item.id === button.dataset.page); if (page) selectPage(page); }
+    if (button) { const page = websitePages.find(item => item.id === button.dataset.page); if (page) selectPage(page, true); }
   });
   modeTabs.forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
 
