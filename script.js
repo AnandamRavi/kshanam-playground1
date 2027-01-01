@@ -263,7 +263,7 @@ async function showIdentified(guestEvents) {
   const inviteMode = String(settings.InviteMode || "generated").trim().toLowerCase();
   const pdfUrl = match ? (match.InvitationURL || "").trim() : "";
   let generated = false;
-  if (window.renderGeneratedInvite && inviteMode !== "pdf" && !(inviteMode === "auto" && pdfUrl)) {
+  if (window.renderGeneratedInvite && !(pdfUrl && (inviteMode === "pdf" || inviteMode === "auto"))) {
     try {
       generated = await window.renderGeneratedInvite({
         container: document.getElementById("invitation-embed"),
@@ -347,7 +347,7 @@ async function showGuest(code) {
   url.searchParams.set("g", code);
   window.history.replaceState({}, "", url);
 
-  showIdentified(guestEvents);
+  await showIdentified(guestEvents);
 }
 
 async function applyCoverImage(settings) {
