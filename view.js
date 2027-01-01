@@ -161,18 +161,16 @@
         ["Name","Date","Time","Location","Attire","Description","ImageURL"].forEach(key => addField(form,key,item[key] || "",v => item[key]=v,key==="Description"));
       });
     } else if (currentPage.id === "invite") {
-      const keys = [
-        ["InviteIntroText","Invitation introduction"],["InviteMainEvent","Main event label"],
-        ["InviteClosing","Closing message"],["InviteVenue","Venue name"],["InviteTemplate","Template name (e.g. marigold)"],
-        ["InviteCoverBg","Cover background image URL"]
-      ];
-      keys.forEach(([key,label]) => addField(form,label,draft.inviteDesign[key] ?? draft.pageContent.settings[key] ?? "",v => draft.inviteDesign[key]=v));
       const note = document.createElement("p");
       note.className = "editor-hint";
-      note.textContent = "Choose the events to include using the checkboxes in the invitation preview on the left.";
+      note.textContent = "The invitation builder is open in the preview area. Choose a design there, then adjust the font, size and colour of the main text elements. Save your invitation from within the builder.";
       form.appendChild(note);
     }
     editor.appendChild(form);
+    if (currentPage.id === "invite") {
+      if (status.textContent !== "Saved and applied to your private demo.") setStatus("");
+      return;
+    }
     const actions = document.createElement("div");
     actions.className = "editor-actions";
     const save = document.createElement("button");
