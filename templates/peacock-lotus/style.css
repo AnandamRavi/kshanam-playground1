@@ -1,2 +1,7 @@
 /* Optional extra styling for this set. */
 .iv-k { color: #16264a; }
+
+/* Lower the invitation line so it clears the lotus motif on the cover. */
+.iv-cover-intro {
+  top: calc(var(--u) * 125);
+}
