@@ -187,6 +187,16 @@
     var first = function (n) { return String(n || "").trim().split(/\s+/)[0] || ""; };
     var full1 = S.InviteFullName1 || (groom && groom.Name) || "";
     var full2 = S.InviteFullName2 || (bride && bride.Name) || "";
+    // The playground invitation has no guest-list feed. When explicit invite
+    // names are absent, derive the two first names from a conventional homepage
+    // title such as "Raj and Sim's Big Wedding" rather than printing the whole
+    // title as one of the names.
+    var titleNames = String(S.HeroTitle || "").trim()
+      .replace(/['’]s?\\s+(?:the\\s+)?(?:big\\s+)?wedding.*$/i, "")
+      .split(/\\s+(?:and|&)\\s+|\\s*&\\s*/i).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!full1 && !full2 && !S.InviteName1 && !S.InviteName2 && titleNames.length === 2) {
+      full1 = titleNames[0]; full2 = titleNames[1];
+    }
     return {
       name1: S.InviteName1 || first(full1),
       name2: S.InviteName2 || first(full2),
