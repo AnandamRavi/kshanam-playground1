@@ -61,6 +61,17 @@ document.addEventListener("DOMContentLoaded", async function () {
   const title = document.getElementById("hero-title");
   if (title && settings.HeroTitle) title.textContent = settings.HeroTitle;
 
+  // Optional homepage typography controls from the playground Settings draft.
+  const safeFonts = { Fraunces: '"Fraunces", Georgia, serif', "Work Sans": '"Work Sans", Arial, sans-serif', Georgia: 'Georgia, serif', Arial: 'Arial, sans-serif' };
+  if (title) {
+    if (safeFonts[settings.HeroTitleFont]) title.style.fontFamily = safeFonts[settings.HeroTitleFont];
+    if (settings.HeroTitleSize && Number.isFinite(Number(settings.HeroTitleSize))) title.style.fontSize = Math.min(120, Math.max(32, Number(settings.HeroTitleSize))) + "px";
+  }
+  if (eyebrow) {
+    if (safeFonts[settings.HeroEyebrowFont]) eyebrow.style.fontFamily = safeFonts[settings.HeroEyebrowFont];
+    if (settings.HeroEyebrowSize && Number.isFinite(Number(settings.HeroEyebrowSize))) eyebrow.style.fontSize = Math.min(40, Math.max(12, Number(settings.HeroEyebrowSize))) + "px";
+  }
+
   const footer = document.getElementById("site-footer");
   if (footer && settings.FooterText) footer.textContent = settings.FooterText;
 
