@@ -342,8 +342,8 @@
       : t("CoverNames", "p", esc(S.HeroTitle || ""), "iv-n1");
     pages.push(
       '<section class="iv-page iv-cover" aria-label="Invitation cover"' + (coverBg ? ' style="background-image:url(\'' + coverBg + '\')"' : "") + '><div class="iv-in">' +
-      '<div class="iv-cover-top">' + t("CoverIntro", "p", esc(S.InviteIntroText)) +
-      '<div class="iv-names">' + namesHtml + "</div></div>" +
+      '<div class="iv-cover-intro">' + t("CoverIntro", "p", esc(S.InviteIntroText)) + "</div>" +
+      '<div class="iv-names">' + namesHtml + "</div>" +
       '<div class="iv-cover-bottom">' + (range ? t("CoverDate", "p", esc(range), "iv-caps iv-wide") : "") +
       (venue ? t("CoverVenue", "p", esc(venue), "iv-caps iv-wide") : "") + "</div></div></section>"
     );
