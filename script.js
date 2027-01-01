@@ -413,11 +413,22 @@ async function init() {
   startCountdown(settings);
 
 
-  populateGroupDropdown();
   loadRsvpQuestions().then(applyRsvpQuestionText);
 
+  // The public playground opens directly into a sample guest experience.
+  // A supplied guest code can still be used for testing; otherwise use the
+  // first fictional demo guest so visitors are not asked to register.
   const codeFromUrl = getParam("g");
-  if (codeFromUrl) showGuest(codeFromUrl);
+  if (codeFromUrl) {
+    await showGuest(codeFromUrl);
+  } else {
+    try {
+      const guests = await fetchDemoTab("guests");
+      if (guests.length && guests[0].Code) await showGuest(guests[0].Code);
+    } catch (err) {
+      console.error("Could not load the sample guest experience:", err);
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);
