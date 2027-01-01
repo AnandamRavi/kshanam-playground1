@@ -57,6 +57,10 @@ function resolveInvitationUrls(raw) {
 function resolveEmbedUrl(raw) {
   const url = (raw || "").trim();
   if (!url) return "";
+  // Keep copied game experiences inside the playground rather than sending
+  // visitors back to the original wedding website.
+  const originalSitePrefix = "https://anandamravi.github.io/Kshanam/";
+  if (url.startsWith(originalSitePrefix)) return url.slice(originalSitePrefix.length);
   const match = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (match) return `https://drive.google.com/file/d/${match[1]}/preview`;
   return url;
@@ -154,6 +158,12 @@ function renderEvents(events) {
 
   container.style.display = "block";
   attachFullscreenButtons();
+
+  // The Events control opens this page at #events. Rendering happens after
+  // the demo data loads, so repeat the scroll once the event cards exist.
+  if (window.location.hash === "#events") {
+    window.requestAnimationFrame(() => container.scrollIntoView({ behavior: "auto", block: "start" }));
+  }
 }
 
 function escCredit(s) {
