@@ -33,7 +33,7 @@ body { margin: 0; color: var(--view-ink); background: var(--view-paper); font: 1
 .sheet-placeholder .sheet-icon { margin-bottom: 14px; color: var(--view-green); font-size: 34px; }
 .sheet-placeholder h3 { margin: 0 0 8px; font: 600 25px/1.2 "Fraunces", Georgia, serif; }
 .sheet-placeholder p { margin: 0; color: var(--view-muted); font-size: 14px; }
-.control-card { display: flex; flex-direction: column; }
+.control-card { display: flex; flex-direction: column; max-height: min(82vh, 1100px); overflow-y: auto; }
 .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 10px; gap: 8px; border-bottom: 1px solid var(--view-line); background: #f5efe7; }
 .mode-tab { min-height: 44px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--view-muted); font: 600 14px "Work Sans", sans-serif; cursor: pointer; }
 .mode-tab[aria-selected="true"] { border-color: #e3d1b2; background: #fffdfa; color: var(--view-maroon); box-shadow: 0 2px 6px rgba(57,39,31,.05); }
