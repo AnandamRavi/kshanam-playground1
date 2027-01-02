@@ -213,18 +213,14 @@
         heading.className = "editor-subheading";
         heading.textContent = (item.Name || "Event") + " · Event " + (index + 1);
         form.appendChild(heading);
-        ["Name","Date","Time","Location","Attire","Description","ImageURL"].forEach(key => addField(form,key,item[key] || "",v => item[key]=v,key==="Description"));
-        const originalPrefix = "https://anandamravi.github.io/Kshanam/";
-        const currentGame = String(item.EmbedURL || "").startsWith(originalPrefix)
-          ? String(item.EmbedURL).slice(originalPrefix.length)
-          : String(item.EmbedURL || "");
-        addSelect(form, "Interactive game", currentGame, [
-          { value: "", label: "No game" },
-          { value: "Piano/Playalong_keyboard.html", label: "Mehndi — play-along keyboard" },
-          { value: "Maze/DDLJ_Maze.html", label: "Wedding — DDLJ maze" },
-          { value: "Headgear/Headgear.html", label: "Reception — headgear game" }
-        ], value => item.EmbedURL = value);
-        addField(form, "Game credit", item.EmbedCredit || "", value => item.EmbedCredit = value);
+        [["Name","Event name"],["Date","Date"],["Time","Time"],["Location","Location"],["Attire","Attire"],["Description","Description"],["ImageURL","Image URL"]]
+          .forEach(([key,label]) => addField(form,label,item[key] || "",v => item[key]=v,key==="Description"));
+        addField(form, "Embed URL (game, presentation, PDF or other content)", item.EmbedURL || "", value => item.EmbedURL = value);
+        const mediaHint = document.createElement("p");
+        mediaHint.className = "editor-hint";
+        mediaHint.textContent = "Use Image URL for a standalone image. Use Embed URL for a game, PowerPoint, PDF or other embeddable page. Paste the direct URL or the provider's embed URL, not the full iframe code. Some websites block embedding; those links may need to be opened separately.";
+        form.appendChild(mediaHint);
+        addField(form, "Media credit", item.EmbedCredit || "", value => item.EmbedCredit = value);
       });
     } else if (currentPage.id === "invite") {
       const note = document.createElement("p");
